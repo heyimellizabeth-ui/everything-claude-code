@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://formspree.io; form-action https://formspree.io; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Seatcount | AI spend audits for companies without a FinOps team</title>
   <meta name="description" content="A fixed-price, two-week audit of every AI seat, subscription and API bill. Vendor-neutral, read-only access, a ranked list of savings in euros.">
@@ -31,6 +31,7 @@
         <a href="#leaks">What we find</a>
         <a href="#pricing">Pricing</a>
         <a href="#calculator">Calculator</a>
+        <a href="#about">About</a>
       </nav>
       <a class="button button--primary button--compact" href="#contact">Book a call</a>
     </div>
@@ -331,6 +332,21 @@
       </div>
     </section>
 
+    <section class="section container about" id="about" aria-labelledby="about-title">
+      <figure class="about__photo">
+        <!-- TODO: replace with <img src="img/portrait.jpg" width="480" height="600" alt="[Your name]" loading="lazy"> -->
+        <div class="about__initials" aria-hidden="true">[YN]</div>
+      </figure>
+      <div class="about__copy">
+        <p class="label">Who runs the audit</p>
+        <h2 id="about-title">[Your name]</h2>
+        <p class="about__role">[Your role, for example: Independent AI spend auditor, based in City]</p>
+        <p>[Two or three sentences on your background: what you did before, and why that makes you the right person to read a company's AI bills.]</p>
+        <p>[One sentence on independence: you resell no licences and take no vendor commissions.]</p>
+        <p><a class="about__link" href="[https://www.linkedin.com/in/your-profile]" rel="noopener">LinkedIn profile</a></p>
+      </div>
+    </section>
+
     <section class="band" id="faq" aria-labelledby="faq-title">
       <div class="container section faq">
         <h2 id="faq-title">Questions finance and IT ask.</h2>
@@ -370,7 +386,7 @@
         <p class="muted">Best before your next renewal, or during budget planning.</p>
       </div>
 
-      <form class="contact-form" id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+      <form class="contact-form" id="contact-form" action="contact.php" method="POST" novalidate>
         <div class="field">
           <label for="c-name">Your name</label>
           <input class="input" id="c-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="c-name-error">
@@ -433,6 +449,7 @@
         <a href="#pricing">Pricing</a>
         <a href="#process">How it works</a>
         <a href="#calculator">Calculator</a>
+        <a href="#about">About</a>
         <a href="privacy.html">Privacy</a>
       </nav>
     </div>

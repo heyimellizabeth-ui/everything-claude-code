@@ -1,8 +1,8 @@
-/* Contact form: validate on blur and submit, then post to Formspree. */
+/* Contact form: validate on blur and submit, then post to contact.php. */
 (function () {
   'use strict';
 
-  const PLACEHOLDER_ID = 'YOUR_FORM_ID';
+  const SUCCESS = 'Thanks. We will reply within one working day.';
   const form = document.getElementById('contact-form');
   const status = document.getElementById('contact-status');
   if (!form || !status) return;
@@ -39,6 +39,11 @@
     else delete status.dataset.state;
   }
 
+  // No-JavaScript fallback lands back here with ?sent=1 or ?sent=0.
+  const sent = new URLSearchParams(window.location.search).get('sent');
+  if (sent === '1') setStatus(SUCCESS, 'ok');
+  if (sent === '0') setStatus('Your message did not send. Please check the fields and try again.', 'error');
+
   const fields = Array.from(form.querySelectorAll('[required]'));
   fields.forEach((field) => {
     field.addEventListener('blur', () => validate(field));
@@ -60,12 +65,7 @@
     const honeypot = form.elements.namedItem('_gotcha');
     if (honeypot && honeypot.value) {
       form.reset();
-      setStatus('Thanks. We will reply within one working day.', 'ok');
-      return;
-    }
-
-    if (form.action.includes(PLACEHOLDER_ID)) {
-      setStatus('This form is not connected yet. Add your Formspree form ID in index.html.', 'error');
+      setStatus(SUCCESS, 'ok');
       return;
     }
 
@@ -78,9 +78,13 @@
         body: new FormData(form),
         headers: { Accept: 'application/json' },
       });
-      if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        setStatus(data.message || 'Your message did not send. Please try again later.', 'error');
+        return;
+      }
       form.reset();
-      setStatus('Thanks. We will reply within one working day.', 'ok');
+      setStatus(SUCCESS, 'ok');
     } catch (err) {
       setStatus('Your message did not send. Check your connection and try again.', 'error');
     } finally {

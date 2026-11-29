@@ -433,6 +433,36 @@ select.input { padding-right: var(--space-6); }
 .compare td { color: var(--color-text-muted); }
 .compare td:last-child { color: var(--color-text); }
 
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+.about__photo {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  max-width: 380px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: var(--hairline) solid var(--color-border);
+}
+.about__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.about__initials {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  color: var(--color-text-muted);
+}
+.about__copy { display: grid; gap: var(--space-4); max-width: var(--measure); }
+.about__copy p:not(.label):not(.about__role) { color: var(--color-text-muted); text-wrap: pretty; }
+.about__role { font-size: var(--text-lead); }
+.about__link { display: inline-flex; align-items: center; min-height: var(--target-touch); font-weight: 600; }
+
 /* ---------- FAQ ---------- */
 .faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-8); align-items: start; }
 .faq__list { border-top: var(--hairline) solid var(--color-text); }
@@ -484,7 +514,7 @@ select.input { padding-right: var(--space-6); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1023px) {
-  .hero, .leaks, .faq, .contact, .calc { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .hero, .leaks, .faq, .contact, .calc, .about { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
   .leaks__intro, .calc__result { position: static; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .offers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -494,6 +524,7 @@ select.input { padding-right: var(--space-6); }
 @media (max-width: 767px) {
   .hero h1 { max-width: none; }
   .stats, .offers, .field-grid { grid-template-columns: minmax(0, 1fr); }
+  .about__photo { max-width: 240px; }
 
   .schedule__head, .schedule__bar { display: none; }
   .schedule__row { grid-template-columns: minmax(0, 1fr); }

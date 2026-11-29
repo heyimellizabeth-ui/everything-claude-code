@@ -24,9 +24,11 @@ static host.
 ## Before launch
 
 1. **Name.** Replace "Seatcount" in the three HTML files and `favicon.svg`.
-2. **Form.** Create a Formspree form and replace `YOUR_FORM_ID` in the
-   `action` of `#contact-form` in `index.html`. Until then the form validates
-   but tells the visitor it is not connected.
+2. **Form.** The form posts to `contact.php`, which emails you through
+   Hostinger. Edit `contact-config.php`: `to` is your inbox, `from` must be
+   a mailbox on your own domain (create it under Hostinger > Emails). Until
+   both are set, the form tells visitors it is not set up yet. Send yourself
+   a test message after uploading. Tests: `bash tests/contact.test.sh`.
 3. **Prices.** The offer prices and the calculator's example values come from
    the playbook's starting assumptions. Set your real prices after the pilots;
    if you change the calculator defaults, update the hero ledger and
