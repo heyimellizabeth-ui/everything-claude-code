@@ -4,23 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Privacy notice | Seatcount</title>
-  <meta name="robots" content="index, follow">
+  <meta name="description" content="Page not found.">
+  <meta property="og:title" content="Privacy notice | Seatcount">
+  <meta property="og:description" content="Page not found.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="wordmark" href="index.html">Seatcount</a>
-      <a class="button button--primary button--compact" href="index.html#contact">Book a call</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="button button--primary button--compact site-header__cta" href="contact.html">Order a snapshot</a>
     </div>
   </header>
-  <main id="main" class="container page">
+
+  <main id="main">
+    <div class="container page">
     <p class="label">Draft, replace before launch</p>
     <h1>Privacy notice</h1>
     <p class="lead">What happens to the details you send us.</p>
@@ -34,9 +50,49 @@
     <p>Data you share during an audit is covered by a separate NDA and GDPR data-processing agreement signed before work starts.</p>
     <h2>Your rights</h2>
     <p>You can ask us to see, correct or delete your details at any time by replying to any email from us.</p>
+      </div>
   </main>
+
   <footer class="site-footer">
-    <div class="container"><p class="fineprint">© 2026 Seatcount. <a href="index.html">Home</a>, <a href="privacy.html">Privacy</a></p></div>
+    <div class="container site-footer__inner">
+      <div>
+        <p class="wordmark">Seatcount</p>
+        <p class="muted">Vendor-neutral AI spend audits for companies with 100 to 1,000 staff.</p>
+        <p class="fineprint">KvK [number], [business address]</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <p class="label">Service</p>
+          <a href="how-it-works.html">How it works</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="calculator.html">Calculator</a>
+          <a href="contact.html">Order a snapshot</a>
+        </div>
+        <div>
+          <p class="label">When to call</p>
+          <a href="renewal.html">Renewal due</a>
+          <a href="ai-bill-spike.html">AI bill spiked</a>
+          <a href="ai-roi.html">AI value question</a>
+        </div>
+        <div>
+          <p class="label">Company</p>
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container">
+      <details class="sources">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://www.capgemini.com/insights/research-library/ai-economics/" rel="noopener">Capgemini Research Institute: AI economics, the cost of intelligence (Sep 2026)</a></li>
+          <li><a href="https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/3q-2026-cfo-signals-survey.html" rel="noopener">Deloitte: Q3 2026 CFO Signals Survey</a></li>
+          <li><a href="https://zylo.com/news/2026-saas-management-index" rel="noopener">Zylo: 2026 SaaS Management Index</a></li>
+        </ul>
+        <p class="fineprint">Survey figures as published by each firm. Calculator defaults describe a made-up company and are not market data.</p>
+      </details>
+      <p class="fineprint">© 2026 Seatcount</p>
+    </div>
   </footer>
 </body>
 </html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>How the AI spend audit works | Seatcount</title>
+  <meta name="description" content="The six places AI money leaks, what we check in each, and the ten-day audit: inventory in 72 hours, the fix for every finding.">
+  <meta property="og:title" content="How the AI spend audit works | Seatcount">
+  <meta property="og:description" content="The six places AI money leaks, what we check in each, and the ten-day audit: inventory in 72 hours, the fix for every finding.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="index.html">Seatcount</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="how-it-works.html" aria-current="page">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="button button--primary button--compact site-header__cta" href="contact.html">Order a snapshot</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="container page-intro">
+      <p class="label">How it works</p>
+      <h1>What we check, and how the audit runs.</h1>
+      <p class="lead">Read-only access, named products, and the fix for every finding. Your inventory in 72 hours.</p>
+    </section>
+    <section class="section container leaks" id="leaks" aria-labelledby="leaks-title">
+      <div class="leaks__intro">
+        <h2 id="leaks-title">Six places the money leaks.</h2>
+        <p>Every audit checks the same six. Most clients are surprised by the inventory alone.</p>
+      </div>
+      <ol class="leak-list">
+        <li class="leak">
+          <h3>Idle and mis-tiered seats</h3>
+          <p>Copilot seats assigned to people who never open it. ChatGPT Enterprise bought where Business would do, or the reverse.</p>
+          <p class="leak__check"><span class="label">We check</span> last-active dates and plan tiers in the ChatGPT, Microsoft 365, Claude and Cursor admin consoles.</p>
+        </li>
+        <li class="leak">
+          <h3>Duplicate assistants</h3>
+          <p>The same person holds ChatGPT, Claude and Copilot seats that largely do the same everyday work.</p>
+          <p class="leak__check"><span class="label">We check</span> seat lists from every tool, matched by email address.</p>
+        </li>
+        <li class="leak">
+          <h3>Shadow AI on expenses</h3>
+          <p>ChatGPT Plus, Claude Pro, Perplexity and Midjourney on employee cards, at consumer prices and outside your data terms.</p>
+          <p class="leak__check"><span class="label">We check</span> 12 months of expense and card exports for OpenAI, Anthropic, Perplexity, Midjourney, Cursor and similar.</p>
+        </li>
+        <li class="leak">
+          <h3>API token waste</h3>
+          <p>Top-tier models on simple jobs, long prompts resent on every call, prompt caching and batch pricing left unused.</p>
+          <p class="leak__check"><span class="label">We check</span> OpenAI, Anthropic and Azure usage, cost split by model and by app.</p>
+        </li>
+        <li class="leak">
+          <h3>AI add-ons in existing SaaS</h3>
+          <p>AI tiers in Salesforce, HubSpot, Zendesk and Notion, bundled into renewals and switched on for everyone.</p>
+          <p class="leak__check"><span class="label">We check</span> renewal quotes from the last 12 months and add-on usage reports.</p>
+        </li>
+        <li class="leak">
+          <h3>Contract terms</h3>
+          <p>Minimum seat counts, annual true-ups sized for a rollout that never happened, auto-renewals with 60 to 90 days' notice.</p>
+          <p class="leak__check"><span class="label">We check</span> renewal dates, seat minimums, notice periods and data terms.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="section container" id="process" aria-labelledby="process-title">
+      <div class="section-head">
+        <h2 id="process-title">Inventory in 72 hours. Full audit in ten working days.</h2>
+        <p>We work from exports and read-only admin views. No live credentials are kept after the audit.</p>
+      </div>
+      <ol class="schedule">
+        <li class="schedule__head" aria-hidden="true">
+          <span class="schedule__task">Step</span>
+          <span class="schedule__ruler">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 1</span> Kick-off and access</h3>
+            <p>NDA and GDPR data-processing agreement. Exports from AI consoles, SSO, expenses, API billing and the renewal calendar.</p>
+          </div>
+          <span class="schedule__bar span-1-1"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Days 2 to 4</span> Inventory</h3>
+            <p>One list of every AI cost: seats, expensed subscriptions, API accounts and add-ons inside other tools. Yours within 72 hours of access.</p>
+          </div>
+          <span class="schedule__bar span-2-4"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Days 5 to 6</span> Usage</h3>
+            <p>Last-active dates per seat and duplicates matched by email. Every seat sorted into heavy, light or idle.</p>
+          </div>
+          <span class="schedule__bar span-5-6"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 7</span> API review</h3>
+            <p>Cost by model and by app. Premium models on simple tasks, missing caching, work that could run as batch.</p>
+          </div>
+          <span class="schedule__bar span-7-7"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 8</span> Contracts</h3>
+            <p>Renewal dates, commitments, minimum seats and notice periods. Which savings you can take now, which wait for renewal.</p>
+          </div>
+          <span class="schedule__bar span-8-8"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 9</span> Value mapping</h3>
+            <p>For the biggest cost lines: what each is meant to achieve and how you would know it is working.</p>
+          </div>
+          <span class="schedule__bar span-9-9"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 10</span> Presentation</h3>
+            <p>The ranked savings list with the fix for each line, the one-page dashboard and the AI buying policy, presented to finance and IT.</p>
+          </div>
+          <span class="schedule__bar span-10-10 schedule__bar--end"></span>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p class="wordmark">Seatcount</p>
+        <p class="muted">Vendor-neutral AI spend audits for companies with 100 to 1,000 staff.</p>
+        <p class="fineprint">KvK [number], [business address]</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <p class="label">Service</p>
+          <a href="how-it-works.html">How it works</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="calculator.html">Calculator</a>
+          <a href="contact.html">Order a snapshot</a>
+        </div>
+        <div>
+          <p class="label">When to call</p>
+          <a href="renewal.html">Renewal due</a>
+          <a href="ai-bill-spike.html">AI bill spiked</a>
+          <a href="ai-roi.html">AI value question</a>
+        </div>
+        <div>
+          <p class="label">Company</p>
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container">
+      <details class="sources">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://www.capgemini.com/insights/research-library/ai-economics/" rel="noopener">Capgemini Research Institute: AI economics, the cost of intelligence (Sep 2026)</a></li>
+          <li><a href="https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/3q-2026-cfo-signals-survey.html" rel="noopener">Deloitte: Q3 2026 CFO Signals Survey</a></li>
+          <li><a href="https://zylo.com/news/2026-saas-management-index" rel="noopener">Zylo: 2026 SaaS Management Index</a></li>
+        </ul>
+        <p class="fineprint">Survey figures as published by each firm. Calculator defaults describe a made-up company and are not market data.</p>
+      </details>
+      <p class="fineprint">© 2026 Seatcount</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -90,7 +90,17 @@ Only colour, border-colour, opacity and transform transition. No entrance
 choreography, no loops. Press is `scale(0.96)`. Under
 `prefers-reduced-motion` all transitions drop to 0.01ms.
 
-## 7. Never do
+## 7. Pages and navigation
+
+Multi-page, never a one-page site (user preference, 2026-11-29). Header nav:
+How it works, Pricing, Calculator, About, plus the "Order a snapshot" button
+to `contact.html`. The current page carries `aria-current="page"` and an
+accent underline. On phones the nav stays visible as a second header row.
+Footer has three link columns: Service, When to call, Company.
+
+## 8. Never do
+
+- A one-page site with in-page anchors as the only navigation.
 
 - Purple, gradients, glow or glass. One accent, flat surfaces.
 - Raw hex outside `css/tokens.css`.

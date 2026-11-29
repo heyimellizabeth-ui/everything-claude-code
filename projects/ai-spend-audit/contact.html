@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Order a snapshot | Seatcount</title>
+  <meta name="description" content="Order a €495 AI spend snapshot, ask about a full audit, or book a call. We reply within one working day.">
+  <meta property="og:title" content="Order a snapshot | Seatcount">
+  <meta property="og:description" content="Order a €495 AI spend snapshot, ask about a full audit, or book a call. We reply within one working day.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="index.html">Seatcount</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="button button--primary button--compact site-header__cta" href="contact.html">Order a snapshot</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section container contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__intro">
+        <h1 id="contact-title">Order a snapshot, or ask a question.</h1>
+        <p class="lead">We confirm by email within one working day and send an invoice. Your 48 hours start when your exports arrive.</p>
+        <p class="muted">Prefer to talk first? Choose "Book a call" below.</p>
+      </div>
+
+      <form class="contact-form" id="contact-form" action="contact.php" method="POST" novalidate>
+        <div class="field">
+          <label for="c-name">Your name</label>
+          <input class="input" id="c-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="c-name-error">
+          <p class="field__error" id="c-name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="c-email">Work email</label>
+          <input class="input" id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="c-email-error">
+          <p class="field__error" id="c-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="c-company">Company</label>
+          <input class="input" id="c-company" name="company" type="text" autocomplete="organization" required maxlength="160" aria-describedby="c-company-error">
+          <p class="field__error" id="c-company-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="c-interest">What do you need?</label>
+          <select class="input" id="c-interest" name="interest">
+            <option>Snapshot (€495)</option>
+            <option>Full audit</option>
+            <option>Monthly spend desk</option>
+            <option>Book a call</option>
+          </select>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="c-size">Staff</label>
+            <select class="input" id="c-size" name="staff" required aria-describedby="c-size-error">
+              <option value="">Choose</option>
+              <option>Under 100</option>
+              <option>100 to 300</option>
+              <option>300 to 1,000</option>
+              <option>Over 1,000</option>
+            </select>
+            <p class="field__error" id="c-size-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-renewal">Next AI renewal</label>
+            <select class="input" id="c-renewal" name="renewal">
+              <option>Not sure</option>
+              <option>Within 90 days</option>
+              <option>3 to 6 months</option>
+              <option>Later</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-message">Anything we should know <span class="muted">(optional)</span></label>
+          <textarea class="input input--area" id="c-message" name="message" rows="4" maxlength="2000"></textarea>
+        </div>
+        <div class="honeypot" aria-hidden="true">
+          <label for="c-gotcha">Leave this empty</label>
+          <input id="c-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="button button--primary" type="submit">Send request</button>
+        <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
+        <p class="fineprint">We use your details only to reply. See the <a href="privacy.html">privacy notice</a>.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p class="wordmark">Seatcount</p>
+        <p class="muted">Vendor-neutral AI spend audits for companies with 100 to 1,000 staff.</p>
+        <p class="fineprint">KvK [number], [business address]</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <p class="label">Service</p>
+          <a href="how-it-works.html">How it works</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="calculator.html">Calculator</a>
+          <a href="contact.html">Order a snapshot</a>
+        </div>
+        <div>
+          <p class="label">When to call</p>
+          <a href="renewal.html">Renewal due</a>
+          <a href="ai-bill-spike.html">AI bill spiked</a>
+          <a href="ai-roi.html">AI value question</a>
+        </div>
+        <div>
+          <p class="label">Company</p>
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container">
+      <details class="sources">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://www.capgemini.com/insights/research-library/ai-economics/" rel="noopener">Capgemini Research Institute: AI economics, the cost of intelligence (Sep 2026)</a></li>
+          <li><a href="https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/3q-2026-cfo-signals-survey.html" rel="noopener">Deloitte: Q3 2026 CFO Signals Survey</a></li>
+          <li><a href="https://zylo.com/news/2026-saas-management-index" rel="noopener">Zylo: 2026 SaaS Management Index</a></li>
+        </ul>
+        <p class="fineprint">Survey figures as published by each firm. Calculator defaults describe a made-up company and are not market data.</p>
+      </details>
+      <p class="fineprint">© 2026 Seatcount</p>
+    </div>
+  </footer>
+</body>
+</html>

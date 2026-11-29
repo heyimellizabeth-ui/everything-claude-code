@@ -9,6 +9,7 @@ Global preferences that hold across projects live in
 
 | Date | Rule | What it means | User's words |
 |---|---|---|---|
+| 2026-11-29 | never | a one-page site; give each topic its own page with real navigation | "refrain from making it a one page site." |
 
 ## Promoted to MASTER.md
 

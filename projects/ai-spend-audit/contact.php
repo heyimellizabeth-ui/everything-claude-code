@@ -19,7 +19,7 @@ function respond(bool $ok, string $message, int $status, bool $wantsJson): void
         echo json_encode(['success' => $ok, 'message' => $message]);
     } else {
         // No-JavaScript fallback: back to the form with a status flag.
-        header('Location: index.html?sent=' . ($ok ? '1' : '0') . '#contact', true, 303);
+        header('Location: contact.html?sent=' . ($ok ? '1' : '0') . '#contact', true, 303);
     }
     exit;
 }
