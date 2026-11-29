@@ -101,7 +101,6 @@ Footer has three link columns: Service, When to call, Company.
 ## 8. Never do
 
 - A one-page site with in-page anchors as the only navigation.
-
 - Purple, gradients, glow or glass. One accent, flat surfaces.
 - Raw hex outside `css/tokens.css`.
 - Inline `<script>` or `style=""`: the CSP in each page forbids them.
