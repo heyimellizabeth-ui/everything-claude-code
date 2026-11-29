@@ -1,0 +1,83 @@
+/* Design tokens. The only file allowed to hold raw values. See design-system/MASTER.md */
+:root {
+  color-scheme: light dark;
+
+  /* Colour: semantic, light and dark together */
+  --color-bg: light-dark(#fbfcfb, #0f1312);
+  --color-surface: light-dark(#f2f5f3, #161b19);
+  --color-raised: light-dark(#fdfefd, #1d2321);
+  --color-text: light-dark(#141a17, #e4e9e6);
+  --color-text-muted: light-dark(#55605a, #9aa59f);
+  --color-border: light-dark(#dce2de, #2a322f);
+  --color-border-strong: light-dark(#7b8680, #6b7671);
+  --color-accent: light-dark(#1d6b4c, #5cc296);
+  --color-accent-hover: light-dark(#155a3f, #78d2aa);
+  --color-on-accent: light-dark(#f6faf8, #0f1312);
+  --color-accent-tint: light-dark(#e3efe9, #15271f);
+  --color-error: light-dark(#b3261e, #f2867d);
+  --color-focus: var(--color-accent);
+
+  /* Type */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --text-caption: 0.875rem;
+  --text-small: 0.9375rem;
+  --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-h3: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  --text-h2: clamp(1.875rem, 1.3rem + 2.2vw, 3rem);
+  --text-display: clamp(2.5rem, 1.35rem + 3.6vw, 4.75rem);
+  --text-figure: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  --leading-tight: 1.05;
+  --leading-heading: 1.15;
+  --leading-body: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-label: 0.06em;
+  --measure: 62ch;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --gutter: clamp(16px, 4vw, 40px);
+  --container: 1200px;
+
+  /* Shape */
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --radius-mark: 2px;
+  --target-touch: 44px;
+  --hairline: 1px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --control-height: 48px;
+  --header-height: 64px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-medium: 300ms;
+  --duration-slow: 500ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --press-scale: 0.96;
+
+  /* Layers */
+  --z-header: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-medium: 0.01ms;
+    --duration-slow: 0.01ms;
+    --press-scale: 1;
+  }
+}

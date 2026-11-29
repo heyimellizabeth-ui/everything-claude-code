@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://formspree.io; form-action https://formspree.io; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Seatcount | AI spend audits for companies without a FinOps team</title>
+  <meta name="description" content="A fixed-price, two-week audit of every AI seat, subscription and API bill. Vendor-neutral, read-only access, a ranked list of savings in euros.">
+  <meta property="og:title" content="Seatcount | AI spend audits">
+  <meta property="og:description" content="Find the AI spend nobody owns. A fixed-price, two-week audit for companies with 100 to 1,000 staff.">
+  <meta property="og:type" content="website">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/calc.js" defer></script>
+  <script src="js/calculator.js" defer></script>
+  <script src="js/form.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="#top" aria-label="Seatcount, back to top">Seatcount</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="#leaks">What we find</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#calculator">Calculator</a>
+      </nav>
+      <a class="button button--primary button--compact" href="#contact">Book a call</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="top" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <h1 id="hero-title">Find the AI spend nobody owns.</h1>
+        <p class="lead">A fixed-price, two-week audit of every AI seat, subscription and API bill, for companies with no FinOps team.</p>
+        <div class="actions">
+          <a class="button button--primary" href="#contact">Book a call</a>
+          <a class="button button--secondary" href="#calculator">Estimate savings</a>
+        </div>
+      </div>
+
+      <figure class="ledger" aria-labelledby="ledger-caption">
+        <figcaption id="ledger-caption" class="ledger__caption">
+          <span class="label">Example findings</span>
+          <span>Made-up 300-person firm, per year</span>
+        </figcaption>
+        <dl class="ledger__rows">
+          <div class="ledger__row"><dt>Idle seats</dt><dd>€34,752</dd></div>
+          <div class="ledger__row"><dt>Duplicate assistants</dt><dd>€9,000</dd></div>
+          <div class="ledger__row"><dt>Shadow AI on expenses</dt><dd>€7,200</dd></div>
+          <div class="ledger__row"><dt>API tuning</dt><dd>€10,800</dd></div>
+          <div class="ledger__row ledger__row--total"><dt>Savings found</dt><dd>€61,752</dd></div>
+        </dl>
+        <p class="ledger__note">45% of current AI spend. The audit fee is repaid in 1.3 months.</p>
+      </figure>
+    </section>
+
+    <section class="band evidence" aria-labelledby="evidence-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="evidence-title">AI bills grew faster than the controls.</h2>
+          <p>These surveys cover large companies with IT finance teams. A 300-person firm has the same tools and none of that structure.</p>
+        </div>
+        <ul class="stats" role="list">
+          <li class="stat">
+            <p class="stat__figure">~60%</p>
+            <p class="stat__text">of companies overspent their AI budget last year, by 24% on average.</p>
+            <p class="stat__source">Capgemini, 500 executives, Sep 2026</p>
+          </li>
+          <li class="stat">
+            <p class="stat__figure">45%</p>
+            <p class="stat__text">of AI spend can be tied to proven business value.</p>
+            <p class="stat__source">Capgemini, Sep 2026</p>
+          </li>
+          <li class="stat">
+            <p class="stat__figure">20%</p>
+            <p class="stat__text">of CFOs at $1bn+ firms track cost per token or use AI gateways.</p>
+            <p class="stat__source">Deloitte CFO Signals, Q3 2026</p>
+          </li>
+          <li class="stat">
+            <p class="stat__figure">36%</p>
+            <p class="stat__text">of SaaS licences go unused. ChatGPT is now the most-expensed app.</p>
+            <p class="stat__source">Zylo SaaS Management Index 2026</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section container leaks" id="leaks" aria-labelledby="leaks-title">
+      <div class="leaks__intro">
+        <h2 id="leaks-title">Six places the money leaks.</h2>
+        <p>Every audit checks the same six. Most clients are surprised by the inventory alone.</p>
+      </div>
+      <ol class="leak-list">
+        <li class="leak">
+          <h3>Idle seats</h3>
+          <p>Licences bought in a burst of enthusiasm and never used, or used once a month.</p>
+          <p class="leak__check"><span class="label">We check</span> last-active dates in the ChatGPT, Copilot, Claude and Cursor admin consoles.</p>
+        </li>
+        <li class="leak">
+          <h3>Duplicate assistants</h3>
+          <p>The same person pays for ChatGPT, Claude and Copilot, which largely do the same everyday work.</p>
+          <p class="leak__check"><span class="label">We check</span> seat lists matched by email address across tools.</p>
+        </li>
+        <li class="leak">
+          <h3>Shadow AI on expenses</h3>
+          <p>Personal subscriptions on employee cards, invisible to IT and paid at full consumer price.</p>
+          <p class="leak__check"><span class="label">We check</span> 12 months of expense exports for OpenAI, Anthropic, Midjourney, Perplexity, Cursor and similar.</p>
+        </li>
+        <li class="leak">
+          <h3>API token waste</h3>
+          <p>Top-tier models doing simple jobs, long prompts resent on every call, no caching and no batching.</p>
+          <p class="leak__check"><span class="label">We check</span> provider usage dashboards, cost split by model and by app.</p>
+        </li>
+        <li class="leak">
+          <h3>AI add-ons in existing SaaS</h3>
+          <p>CRM, helpdesk and office tools bundle AI tiers into renewals, switched on for everyone and used by a few.</p>
+          <p class="leak__check"><span class="label">We check</span> renewal quotes from the last 12 months and add-on usage reports.</p>
+        </li>
+        <li class="leak">
+          <h3>Contract terms</h3>
+          <p>Annual commitments sized for planned rollouts, auto-renewals and no fair way to reduce seats.</p>
+          <p class="leak__check"><span class="label">We check</span> renewal dates, minimum seat counts and notice periods.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band" id="pricing" aria-labelledby="pricing-title">
+      <div class="container section">
+        <div class="section-head">
+          <h2 id="pricing-title">Fixed prices, set by company size.</h2>
+          <p>Priced by the number of staff and tools, never by the hour.</p>
+        </div>
+        <div class="offers">
+          <article class="offer offer--core" aria-labelledby="offer-audit">
+            <p class="label">Core offer</p>
+            <h3 id="offer-audit">Two-week AI spend audit</h3>
+            <p class="offer__price">€4,500 to €9,500</p>
+            <ul class="ticks">
+              <li>Full inventory of seats, expenses, APIs and add-ons</li>
+              <li>A ranked list of savings, each with a euro value</li>
+              <li>A one-page CFO dashboard and an AI buying policy</li>
+              <li>Optional guarantee: no fee if savings are under twice the fee</li>
+            </ul>
+            <a class="button button--primary" href="#contact">Book a call</a>
+          </article>
+          <article class="offer" aria-labelledby="offer-snapshot">
+            <p class="label">Start here</p>
+            <h3 id="offer-snapshot">AI spend snapshot</h3>
+            <p class="offer__price">Free to €500</p>
+            <p>A 30-minute call with the calculator below and a rough waste estimate, to see if a full audit is worth it.</p>
+          </article>
+          <article class="offer" aria-labelledby="offer-desk">
+            <p class="label">After the audit</p>
+            <h3 id="offer-desk">AI spend desk</h3>
+            <p class="offer__price">€750 to €2,500 <span class="offer__unit">per month</span></p>
+            <p>A monthly spend report, reviews of new tool requests, help negotiating renewals and a quarterly value review for leadership.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="process" aria-labelledby="process-title">
+      <div class="section-head">
+        <h2 id="process-title">Ten working days, read-only access.</h2>
+        <p>We work from exports and read-only admin views. No live credentials are kept after the audit.</p>
+      </div>
+      <ol class="schedule">
+        <li class="schedule__head" aria-hidden="true">
+          <span class="schedule__task">Step</span>
+          <span class="schedule__ruler">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 1</span> Kick-off and access</h3>
+            <p>NDA and GDPR data-processing agreement. Exports from AI consoles, SSO, expenses, API billing and the renewal calendar.</p>
+          </div>
+          <span class="schedule__bar span-1-1"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Days 2 to 4</span> Inventory</h3>
+            <p>One list of every AI cost: seats, expensed subscriptions, API accounts and add-ons inside other tools.</p>
+          </div>
+          <span class="schedule__bar span-2-4"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Days 5 to 6</span> Usage</h3>
+            <p>Last-active dates per seat and duplicates matched by email. Every seat sorted into heavy, light or idle.</p>
+          </div>
+          <span class="schedule__bar span-5-6"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 7</span> API review</h3>
+            <p>Cost by model and by app. Premium models on simple tasks, missing caching, work that could run as batch.</p>
+          </div>
+          <span class="schedule__bar span-7-7"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 8</span> Contracts</h3>
+            <p>Renewal dates, commitments, minimum seats and notice periods. Which savings you can take now, which wait for renewal.</p>
+          </div>
+          <span class="schedule__bar span-8-8"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 9</span> Value mapping</h3>
+            <p>For the biggest cost lines: what each is meant to achieve and how you would know it is working.</p>
+          </div>
+          <span class="schedule__bar span-9-9"></span>
+        </li>
+        <li class="schedule__row">
+          <div class="schedule__task">
+            <h3><span class="schedule__day">Day 10</span> Presentation</h3>
+            <p>The ranked savings list, the one-page dashboard and the AI buying policy, presented to finance and IT.</p>
+          </div>
+          <span class="schedule__bar span-10-10 schedule__bar--end"></span>
+        </li>
+      </ol>
+    </section>
+
+    <section class="band" id="calculator" aria-labelledby="calc-title">
+      <div class="container section">
+        <div class="section-head">
+          <h2 id="calc-title">Size it before we talk.</h2>
+          <p>The numbers below describe a made-up 300-person firm. Seat prices are placeholders: replace them with what you pay.</p>
+        </div>
+
+        <form class="calc" id="calc-form" novalidate>
+          <div class="calc__inputs">
+            <fieldset class="calc__group">
+              <legend>Seat products</legend>
+              <table class="seat-table">
+                <thead>
+                  <tr><th scope="col" id="col-product">Product</th><th scope="col" id="col-seats">Seats</th><th scope="col" id="col-price">€ per seat / month</th><th scope="col" id="col-active">Active %</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><input class="input" type="text" name="seat-name-0" id="seat-name-0" value="ChatGPT Business" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-0" value="120" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-0"></td><td><input class="input input--num" type="number" name="seat-price-0" value="25" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-0"></td><td><input class="input input--num" type="number" name="seat-active-0" value="55" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-0"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-1" id="seat-name-1" value="Microsoft 365 Copilot" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-1" value="80" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-1"></td><td><input class="input input--num" type="number" name="seat-price-1" value="28" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-1"></td><td><input class="input input--num" type="number" name="seat-active-1" value="60" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-1"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-2" id="seat-name-2" value="Claude Team" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-2" value="40" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-2"></td><td><input class="input input--num" type="number" name="seat-price-2" value="25" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-2"></td><td><input class="input input--num" type="number" name="seat-active-2" value="65" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-2"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-3" id="seat-name-3" value="Cursor Business" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-3" value="25" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-3"></td><td><input class="input input--num" type="number" name="seat-price-3" value="40" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-3"></td><td><input class="input input--num" type="number" name="seat-active-3" value="70" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-3"></td></tr>
+                </tbody>
+              </table>
+            </fieldset>
+
+            <fieldset class="calc__group">
+              <legend>Everything else</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="dup-people">People with 2+ assistants</label>
+                  <input class="input input--num" id="dup-people" type="number" name="duplicatePeople" value="30" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="dup-price">€ per month of the seat they would drop</label>
+                  <input class="input input--num" id="dup-price" type="number" name="droppedSeatPrice" value="25" min="0" step="0.01" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="expensed">Expensed AI subscriptions, € per month</label>
+                  <input class="input input--num" id="expensed" type="number" name="expensedMonthly" value="1200" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="api-spend">API spend, € per month</label>
+                  <input class="input input--num" id="api-spend" type="number" name="apiMonthly" value="3000" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="api-cut">API share you could cut, %</label>
+                  <input class="input input--num" id="api-cut" type="number" name="apiCutPct" value="30" min="0" max="100" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="fee">Audit fee, €</label>
+                  <input class="input input--num" id="fee" type="number" name="auditFee" value="6500" min="0" step="100" inputmode="numeric">
+                </div>
+              </div>
+            </fieldset>
+            <p class="calc__status" id="calc-status" role="status"></p>
+          </div>
+
+          <aside class="calc__result" aria-labelledby="result-title">
+            <h3 class="label" id="result-title">Estimated yearly savings</h3>
+            <output class="calc__total" name="total" for="calc-form" data-out="total" aria-live="polite">€61,752</output>
+            <dl class="ledger__rows ledger__rows--compact">
+              <div class="ledger__row"><dt>Idle seats</dt><dd data-out="idle">€34,752</dd></div>
+              <div class="ledger__row"><dt>Duplicate assistants</dt><dd data-out="duplicates">€9,000</dd></div>
+              <div class="ledger__row"><dt>Shadow AI moved or cut (50%)</dt><dd data-out="shadow">€7,200</dd></div>
+              <div class="ledger__row"><dt>API tuning</dt><dd data-out="api">€10,800</dd></div>
+            </dl>
+            <dl class="ledger__rows ledger__rows--compact ledger__rows--summary">
+              <div class="ledger__row"><dt>Current AI spend per year</dt><dd data-out="current">€137,280</dd></div>
+              <div class="ledger__row"><dt>Savings as share of spend</dt><dd data-out="share">45%</dd></div>
+              <div class="ledger__row"><dt>Audit pays for itself in</dt><dd data-out="payback">1.3 months</dd></div>
+            </dl>
+            <button class="button button--secondary button--block" type="reset">Reset to example</button>
+          </aside>
+        </form>
+
+        <p class="fineprint">Assumptions: idle seats are cut in full; half of expensed subscriptions are cancelled or moved to company plans; the API cut is your own estimate. Duplicates are counted on top of idle seats, so lower that number if those people are already idle.</p>
+      </div>
+    </section>
+
+    <section class="section container" id="independent" aria-labelledby="compare-title">
+      <div class="section-head">
+        <h2 id="compare-title">Independent by design.</h2>
+        <p>We don't resell licences, so we earn nothing from keeping seats. The tools below are instruments we use, not competitors you have to choose between.</p>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="compare-title" tabindex="0">
+        <table class="compare">
+          <thead>
+            <tr><th scope="col">Tool type</th><th scope="col">Examples</th><th scope="col">Good at</th><th scope="col">What it misses at your size</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Cloud cost platforms</th><td>Vantage, CloudZero, Finout, nOps</td><td>AI spend inside cloud bills, by team</td><td>Assume a FinOps team. Don't see seats on expense cards.</td></tr>
+            <tr><th scope="row">LLM tracing tools</th><td>Helicone, Langfuse, LangSmith</td><td>Cost per request and per model</td><td>Only cover APIs you build on. Nothing on seats.</td></tr>
+            <tr><th scope="row">AI gateways</th><td>LiteLLM, Cloudflare AI Gateway, OpenRouter</td><td>Budgets enforced before money is spent</td><td>Need engineers to set up. Something we can install for you.</td></tr>
+            <tr><th scope="row">SaaS management</th><td>Zylo, Flexera</td><td>Finding licences and expensed apps</td><td>Priced for enterprises, and about all SaaS rather than AI value.</td></tr>
+            <tr><th scope="row">Generic AI audits</th><td>Freelancers, small agencies</td><td>Roadmaps for new AI uses</td><td>Look for new spend. Few audit what you already pay.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band" id="faq" aria-labelledby="faq-title">
+      <div class="container section faq">
+        <h2 id="faq-title">Questions finance and IT ask.</h2>
+        <div class="faq__list">
+          <details>
+            <summary>What access do you need?</summary>
+            <p>Read-only exports or admin views: the AI tools' admin consoles, your SSO app list, 12 months of expense and card statements, API billing and the renewal calendar. Your IT manager usually has all of it.</p>
+          </details>
+          <details>
+            <summary>How do you handle our data?</summary>
+            <p>We sign an NDA and a GDPR data-processing agreement on day one, work from exports, and keep no live credentials after the audit.</p>
+          </details>
+          <details>
+            <summary>What if you don't find much?</summary>
+            <p>You can choose the guarantee: if the savings we find are under twice the fee, you don't pay. The free snapshot call also tells you early whether an audit is worth it.</p>
+          </details>
+          <details>
+            <summary>Our vendors already show cost dashboards.</summary>
+            <p>Each vendor's dashboard shows only its own product. The audit gives you one view across all of them, plus contract terms and what each line is worth.</p>
+          </details>
+          <details>
+            <summary>Isn't this a one-off saving?</summary>
+            <p>The first cut is. New AI products and add-ons arrive every month, which is why most clients keep the monthly spend desk for renewals and new tool requests.</p>
+          </details>
+          <details>
+            <summary>Who should be in the room?</summary>
+            <p>The CFO or finance director, who owns the budget, and the IT manager, who has admin access and is tired of seat requests.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__intro">
+        <h2 id="contact-title">Book a 20-minute call.</h2>
+        <p class="lead">Bring your last AI renewal quote. We'll size the savings with you, live.</p>
+        <p class="muted">Best before your next renewal, or during budget planning.</p>
+      </div>
+
+      <form class="contact-form" id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" novalidate>
+        <div class="field">
+          <label for="c-name">Your name</label>
+          <input class="input" id="c-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="c-name-error">
+          <p class="field__error" id="c-name-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="c-email">Work email</label>
+          <input class="input" id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="c-email-error">
+          <p class="field__error" id="c-email-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="c-company">Company</label>
+          <input class="input" id="c-company" name="company" type="text" autocomplete="organization" required maxlength="160" aria-describedby="c-company-error">
+          <p class="field__error" id="c-company-error" hidden></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="c-size">Staff</label>
+            <select class="input" id="c-size" name="staff" required aria-describedby="c-size-error">
+              <option value="">Choose</option>
+              <option>Under 100</option>
+              <option>100 to 300</option>
+              <option>300 to 1,000</option>
+              <option>Over 1,000</option>
+            </select>
+            <p class="field__error" id="c-size-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="c-renewal">Next AI renewal</label>
+            <select class="input" id="c-renewal" name="renewal">
+              <option>Not sure</option>
+              <option>Within 90 days</option>
+              <option>3 to 6 months</option>
+              <option>Later</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="c-message">Anything we should know <span class="muted">(optional)</span></label>
+          <textarea class="input input--area" id="c-message" name="message" rows="4" maxlength="2000"></textarea>
+        </div>
+        <div class="honeypot" aria-hidden="true">
+          <label for="c-gotcha">Leave this empty</label>
+          <input id="c-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <button class="button button--primary" type="submit">Book a call</button>
+        <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
+        <p class="fineprint">We use your details only to reply. See the <a href="privacy.html">privacy notice</a>.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p class="wordmark">Seatcount</p>
+        <p class="muted">Vendor-neutral AI spend audits for companies with 100 to 1,000 staff.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#pricing">Pricing</a>
+        <a href="#process">How it works</a>
+        <a href="#calculator">Calculator</a>
+        <a href="privacy.html">Privacy</a>
+      </nav>
+    </div>
+    <div class="container">
+      <details class="sources">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://www.capgemini.com/insights/research-library/ai-economics/" rel="noopener">Capgemini Research Institute: AI economics, the cost of intelligence (Sep 2026)</a></li>
+          <li><a href="https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/3q-2026-cfo-signals-survey.html" rel="noopener">Deloitte: Q3 2026 CFO Signals Survey</a></li>
+          <li><a href="https://zylo.com/news/2026-saas-management-index" rel="noopener">Zylo: 2026 SaaS Management Index</a></li>
+        </ul>
+        <p class="fineprint">Survey figures as published by each firm. Calculator defaults describe a made-up company and are not market data.</p>
+      </details>
+      <p class="fineprint">© 2026 Seatcount</p>
+    </div>
+  </footer>
+</body>
+</html>
