@@ -26,7 +26,7 @@ $_POST = $req['post'] ?? [];
 require __DIR__ . '/contact.php';
 EOF
 
-VALID='{"name":"Ann","email":"ann@corp.test","company":"Corp BV","staff":"100 to 300","renewal":"Within 90 days","message":"Hi"}'
+VALID='{"name":"Ann","email":"ann@corp.test","company":"Corp BV","staff":"100 to 300","renewal":"Within 90 days","interest":"Snapshot (€495)","message":"Hi"}'
 
 check() { # $1 name, $2 request json, $3 expected substring
   local out
@@ -46,6 +46,7 @@ check 'sends a valid request' '{"method":"POST","server":{"HTTP_ORIGIN":"https:/
 check 'strips header injection from name' '{"method":"POST","ip":"10.0.0.2","server":{"HTTP_ORIGIN":"https://site.test"},"post":{"name":"Ann\r\nBcc: x@evil.test","email":"ann@corp.test","company":"C","staff":"Under 100"}}' '"success":true'
 
 if grep -q '^Bcc:' "$WORK/mail.txt"; then echo "  FAIL header injection reached the mail headers"; FAIL=1; else echo "  ok  no injected header in sent mail"; fi
+if grep -q 'Wants:    Snapshot (€495)' "$WORK/mail.txt"; then echo "  ok  request type is in the email"; else echo "  FAIL request type missing"; FAIL=1; fi
 if grep -q 'Reply-To: ann@corp.test' "$WORK/mail.txt"; then echo "  ok  reply-to is the visitor"; else echo "  FAIL reply-to missing"; FAIL=1; fi
 
 [[ $FAIL -eq 0 ]] && echo "All contact handler tests passed" || { echo "Contact handler tests failed"; exit 1; }

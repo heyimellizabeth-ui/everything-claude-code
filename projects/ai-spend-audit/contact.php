@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 const STAFF_OPTIONS = ['Under 100', '100 to 300', '300 to 1,000', 'Over 1,000'];
 const RENEWAL_OPTIONS = ['Not sure', 'Within 90 days', '3 to 6 months', 'Later'];
+const INTEREST_OPTIONS = ['Snapshot (€495)', 'Full audit', 'Monthly spend desk', 'Book a call'];
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
@@ -70,6 +71,7 @@ $email = clean((string) ($_POST['email'] ?? ''), 254);
 $company = clean((string) ($_POST['company'] ?? ''), 160);
 $staff = (string) ($_POST['staff'] ?? '');
 $renewal = (string) ($_POST['renewal'] ?? 'Not sure');
+$interest = (string) ($_POST['interest'] ?? 'Book a call');
 $message = mb_substr(trim(str_replace("\0", '', (string) ($_POST['message'] ?? ''))), 0, 2000);
 
 $errors = [];
@@ -78,11 +80,13 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'email';
 if ($company === '') $errors[] = 'company';
 if (!in_array($staff, STAFF_OPTIONS, true)) $errors[] = 'staff';
 if (!in_array($renewal, RENEWAL_OPTIONS, true)) $renewal = 'Not sure';
+if (!in_array($interest, INTEREST_OPTIONS, true)) $interest = 'Book a call';
 if ($errors) {
     respond(false, 'Please check these fields: ' . implode(', ', $errors) . '.', 422, $wantsJson);
 }
 
-$body = "New call request from the website\n\n"
+$body = "New request from the website\n\n"
+    . "Wants:    {$interest}\n"
     . "Name:     {$name}\n"
     . "Email:    {$email}\n"
     . "Company:  {$company}\n"
@@ -96,7 +100,7 @@ $headers = [
     'Content-Type' => 'text/plain; charset=UTF-8',
     'X-Mailer' => 'site-contact',
 ];
-$subject = $config['subject_prefix'] . ': ' . $company;
+$subject = $config['subject_prefix'] . ': ' . $interest . ', ' . $company;
 $sent = mail($config['to'], '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
 
 if (!$sent) {

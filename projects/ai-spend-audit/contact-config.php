@@ -6,7 +6,7 @@ return [
     // Must be a mailbox on your own domain (create it in Hostinger > Emails),
     // otherwise many providers mark the message as spam.
     'from' => 'website@YOUR_DOMAIN.com',
-    'subject_prefix' => '[Website] Call request',
+    'subject_prefix' => '[Website] New request',
     // Max submissions per visitor per hour.
     'rate_limit_per_hour' => 5,
 ];

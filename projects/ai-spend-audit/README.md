@@ -12,6 +12,9 @@ static host.
 | Path | What it is |
 |---|---|
 | `index.html` | The one-page site: hero, evidence, six leaks, pricing, 10-day process, calculator, comparison, FAQ, contact |
+| `renewal.html`, `ai-bill-spike.html`, `ai-roi.html` | Landing pages for the three buying moments, each with a "not for you if" list |
+| `contact.php`, `contact-config.php` | Form handler (Hostinger PHP mail) and its two email addresses |
+| `robots.txt` | Crawl rules; add a `Sitemap:` line once the domain is live |
 | `privacy.html` | Draft privacy notice (replace before launch) |
 | `404.html` | Not-found page |
 | `css/tokens.css` | All colours, sizes and durations, light and dark |
@@ -23,7 +26,9 @@ static host.
 
 ## Before launch
 
-1. **Name.** Replace "Seatcount" in the three HTML files and `favicon.svg`.
+1. **Name.** Replace "Seatcount" in every HTML file and `favicon.svg`.
+   Fill the about section and the `KvK [number], [business address]` line in
+   the footer of `index.html`.
 2. **Form.** The form posts to `contact.php`, which emails you through
    Hostinger. Edit `contact-config.php`: `to` is your inbox, `from` must be
    a mailbox on your own domain (create it under Hostinger > Emails). Until
