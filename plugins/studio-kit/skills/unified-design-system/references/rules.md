@@ -2,7 +2,7 @@
 
 The skill reads this file at steps 2, 3 and 5 to set direction, tokens and build choices, and checks the finished work against it at step 6. Each rule is one line, testable, and ends with a source tag; MASTER.md and the user's PREFERENCES override any rule here.
 
-Tags: [taste-skill] taste-skill v2 and its sibling skills, [uupm] ui-ux-pro-max, [astryx] Astryx docs, [mwg] modern-web-guidance (CC-BY 4.0), [ecc:name] an ECC skill, [hallmark] Hallmark gates, [agent-browser] agent-browser dogfood and core. Decision N marks one of the eight owner decisions.
+Tags: [taste-skill] taste-skill v2 and its sibling skills, [uupm] ui-ux-pro-max, [astryx] Astryx docs, [mwg] modern-web-guidance (CC-BY 4.0), [ecc:name] an ECC skill, [hallmark] Hallmark gates, [agent-browser] agent-browser dogfood and core, [unslop] unslop-anything, [impeccable] impeccable, [craft] craft, [chicote] chicote, [owner] an owner decision outside the eight. Decision N marks one of the eight owner decisions.
 
 ## Owner decisions (confirmed 2026-11-25)
 
@@ -32,6 +32,8 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **D11** No em-dash or en-dash as a separator in UI copy; use a hyphen, comma or full stop. [taste-skill]
 - **D12** One CTA label per intent, at most 3 words, one line at desktop; one primary plus at most one visibly secondary action. [taste-skill]
 - **D13** No UI text that describes what the controls already show. [ecc:frontend-design-direction]
+- **D14** No invented social proof: customer counts, "Trusted by 10,000+ teams", star ratings, logo walls or stat tiles appear only with a real, named source. [unslop]
+- **D15** Error copy names what went wrong and what to do next; never "Oops! Something went wrong" or a bare "Error". [unslop] [uupm]
 
 ## Typography
 
@@ -42,6 +44,8 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **T5** Use one type scale with display, heading, body and caption roles, and no more than two families per project (mono counts as a third only for code or data). [uupm] [taste-skill]
 - **T6** `text-wrap: balance` on headings and `pretty` on short body text; never on `*`, long prose or code. [mwg] [ecc:make-interfaces-feel-better]
 - **T7** `font-variant-numeric: tabular-nums` on changing or aligned numbers; mono numerals when density is above 7. [ecc:make-interfaces-feel-better] [taste-skill]
+- **T8** Font sizes are set in `rem` (or `em`), never fixed `px` on body text, so the reader's own font-size setting still works. [unslop]
+- **T9** Heading levels never skip (an `h2` is followed by `h3`, not `h4`); one `h1` per page. [impeccable] [ecc:accessibility]
 
 ## Colour
 
@@ -54,6 +58,9 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **C7** Design light and dark together through tokens (`color-scheme`, `light-dark()`); presets may declare one mode in MASTER.md. [mwg] [taste-skill]
 - **C8** Dark mode is tonal, not inverted: desaturate, re-check contrast, keep borders visible, keep hierarchy parity with light. [uupm] [mwg]
 - **C9** When MASTER.md exists it wins over any dealt or stock theme (Hallmark, Astryx stock themes); re-run contrast after theming. Decision 8. [hallmark] [astryx]
+- **C10** A purple accent chosen in MASTER.md is a deliberate brand choice, not slop; checkers that flag "purple" are waived for it. What stays banned by default is purple gradients and leftover template purple nobody chose (C4). [owner]
+- **C11** No grey text on a coloured surface: muted text on colour uses a tint of that surface's own hue and still meets C5. [impeccable]
+- **C12** Gradient text and glow shadows count as the page's one decorative effect under C4; neither is a default. [unslop]
 
 ## Layout and spacing
 
@@ -70,6 +77,8 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **L11** Cards only where elevation communicates hierarchy; never a card inside a card, and never wrap list items in cards. Dense data goes in rows. [taste-skill] [astryx]
 - **L12** Radius is concentric: outer radius equals inner radius plus padding; one radius system per project, with a written per-component rule for exceptions. [ecc:make-interfaces-feel-better] [taste-skill]
 - **L13** One edge language per surface (border or soft elevation, not both at full strength); a surface that looks higher really sits above. [astryx]
+- **L14** No tinted rounded-square icon tile above every heading or feature card; an icon earns its place by meaning, not as decoration. [impeccable] [unslop]
+- **L15** Desktop navigation with 5 items or fewer shows inline; a hamburger menu is for widths under 768px only. [unslop]
 
 ## Components and states
 
@@ -77,7 +86,7 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **S2** Visible `:focus-visible` ring, 2px with offset, 3:1 against the background; never `outline: none` without a replacement. [ecc:accessibility] [uupm] [mwg]
 - **S3** Touch targets: 44px design target under `pointer: coarse`, 24px hard floor elsewhere, marketing controls 44 to 52px, 8px between targets. Decision 3. [ecc:accessibility] [mwg] [hallmark]
 - **S4** Hover effects sit behind `@media (hover: hover)`, are never the only cue, and any hover reveal also works on focus. [uupm] [mwg]
-- **S5** Hover changes colour or shadow, not position; no layout shift on hover. [uupm]
+- **S5** Hover changes colour or shadow, not position or size: no cards that grow or lift on hover, and no layout shift. [uupm] [unslop]
 - **S6** Forms: visible label above the field, helper text, error below with cause and fix, validate on blur, focus the first invalid field, announce errors with `aria-live`; no placeholder-as-label. [uupm] [taste-skill]
 - **S7** Every data view has loading, empty and error states. Skeletons are shaped like the final layout and appear after about 300ms; empty states are composed, errors are inline. [taste-skill] [uupm]
 - **S8** One primary action per local group or screen; emphasis stays scarce. [uupm] [astryx]
@@ -85,6 +94,10 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **S10** Navigation marks the current location; bottom nav has at most 5 top-level items; back preserves state; links go through the router component. [uupm] [astryx]
 - **S11** Charts: type matches the data, no pie over 5 categories, accessible palette, table alternative, direct labels for small sets. [uupm]
 - **S12** Use one icon family from the project's component library, one stroke width, SVG not emoji, sizes as tokens. [uupm] [taste-skill]
+- **S13** Anything clickable is a real `<button>`, `<a href>` or form control; never a `div` or `span` with a click handler. [unslop] [ecc:accessibility]
+- **S14** Never disable zoom: no `user-scalable=no` and no `maximum-scale` below 5 in the viewport meta. [unslop]
+- **S15** Every content image has real alt text; purely decorative images use `alt=""`. [unslop] [ecc:accessibility]
+- **S16** Every screen and data view covers its full state list: first run, empty, loading, partial, error, long content and success, each designed rather than left blank. [craft] [uupm]
 
 ## Motion
 
@@ -112,6 +125,8 @@ The owner confirmed all eight. They are settled rules, not defaults waiting for 
 - **P1** LCP under 2.5s, INP under 200ms, CLS under 0.1. [taste-skill] [mwg]
 - **P2** Hero and first-viewport images are sized, prioritised and not lazy-loaded; below-fold images are lazy. [mwg]
 - **P3** In React, isolate any perpetual or looping animation in its own small memoised leaf component (`React.memo`) so it never re-renders the parent layout. [taste-skill]
+- **P4** Lists longer than about 100 rows are paginated or virtualised. [unslop]
+- **P5** Judge performance on a 360px phone with CPU throttled 4x and a slow 4G network, not only on a fast desktop. [chicote]
 
 ## Redesign (never silently change)
 

@@ -18,6 +18,14 @@ local clone on 2026-11-25. This is engineering guidance, not legal advice.
 | `[rea]` | REA, the MCP server behind RECC | github.com/morluto/rea | MIT |
 | `[hallmark]` | Hallmark and its `sloplint` linter | external, referenced only | not checked, not vendored |
 | `[ecc:<name>]` | An ECC skill, command or script named `<name>` | this repository | MIT |
+| `[unslop]` | unslop-anything detector rule names (ideas only) | github.com/erkamyaman/unslop-anything | MIT (repo page) |
+| `[impeccable]` | impeccable slop tells named in its README (ideas only) | github.com/pbakaus/impeccable | Apache-2.0 (repo page) |
+| `[craft]` | craft's "cover every state" idea (ideas only) | github.com/diego3g/craft | not checked |
+| `[chicote]` | chicote's throttled 360px phone test (ideas only) | github.com/matheusmongarde/chicote | not checked |
+| `[oil-ui]` | oil-ui's refine-against-screenshots loop (ideas only) | github.com/oil-oil/oil-ui | MIT (Repo Radar note) |
+| `[awesome-design-md]` | Reference design files, read, never copied | github.com/VoltAgent/awesome-design-md | MIT (Repo Radar note) |
+| `[motion]` | Motion animation library, plain-JS API | github.com/motiondivision/motion | MIT (Repo Radar note) |
+| `[owner]` | A rule the owner set outside the eight decisions | this repository | n/a |
 
 ## Per source
 
@@ -112,6 +120,23 @@ local clone on 2026-11-25. This is engineering guidance, not legal advice.
 - Decision 7: this skill writes `design-system/MASTER.md` only, never a root
   `DESIGN.md`, because Hallmark treats that file as its project marker.
   Decision 8: MASTER.md wins over a theme Hallmark would deal.
+
+### Repo Radar additions (2026-12-02)
+
+- Added after the owner approved the Repo Radar review on 2026-12-02. These
+  sources were not cloned locally, so licences come from each repo page or
+  the Repo Radar notes, not from a `LICENSE` file. Check the `LICENSE` file
+  before copying any text.
+- `[unslop]`, `[impeccable]`, `[craft]`, `[chicote]` and `[oil-ui]`: only
+  rule names and ideas are used, rewritten in our own words. No rule text,
+  code or detector logic is copied. impeccable is Apache-2.0, so if its text
+  is ever copied, keep its licence and NOTICE.
+- The genericness questions in `review-checklist.md` are our own wording of
+  an idea from github.com/juliobsz/skills (licence not checked).
+- `diagram-design` (github.com/cathrynlavery/diagram-design, MIT per the
+  Repo Radar note) and Chrome DevTools MCP
+  (github.com/ChromeDevTools/chrome-devtools-mcp, Apache-2.0) are called as
+  tools, not vendored.
 
 ## If you add a source
 
