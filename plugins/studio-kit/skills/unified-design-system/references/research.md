@@ -200,3 +200,38 @@ styles. [ecc:chelp]
 - If REA or Chrome is missing, `/re-doctor` says what to install. Offer the
   install to the user. Do not install silently, and say that installs need
   network. [ecc:chelp]
+
+## 5. Starting from a reference design file
+
+The awesome-design-md collection holds short design files that describe the
+look of well-known sites: colour roles, type, spacing and component rules.
+Use one as a starting point when the brief has no strong direction yet.
+[awesome-design-md]
+
+1. Pick the one or two files closest to the brief's tone, not its industry.
+   A salon can borrow structure from a calm editorial file.
+2. Read the file in the collection. Never copy it into the project: a file
+   named `DESIGN.md` or `design.md` in the project marks it as a Hallmark
+   project and breaks Decision 7.
+3. Translate it into `design-system/MASTER.md` with
+   `design-md-template.md`: keep the structure (type scale ratios, spacing
+   rhythm, radius system, how surfaces stack), and replace every colour,
+   font and logo with the client's own or with the chosen preset's.
+4. Never carry over a brand's name, logo, signature colour or signature
+   typeface. The result must pass the genericness test in
+   `review-checklist.md`, including "swap the logo".
+5. Record the source file in MASTER.md under "References", as inspiration
+   only.
+
+### Refine against a screenshot
+
+After the direction is chosen (in the Design Studio Compare view, or as
+two or three written directions at step 2), build the first screen, then:
+[oil-ui]
+
+1. Screenshot it at 390 and 1440 (`visual-check.md`).
+2. Put the screenshots beside the chosen direction and list the three
+   biggest gaps: hierarchy, spacing rhythm, colour weight.
+3. Fix those three, screenshot again, and stop after two rounds or when no
+   gap is left. Record any choice the user reacts to in PREFERENCES.md
+   (step 7).

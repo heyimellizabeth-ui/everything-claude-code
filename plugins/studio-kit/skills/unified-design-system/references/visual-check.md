@@ -37,7 +37,7 @@ Command forms used below:
 | Key press | `await page.keyboard.press('Tab')` | `agent-browser press Tab` |
 | Screenshot | `await page.screenshot({ path, fullPage: true })` | `agent-browser screenshot --full <path>` |
 | Console errors | `page.on('console', ...)`, `page.on('pageerror', ...)` | `agent-browser console`, `agent-browser errors` |
-| Vitals | see check 9 | `agent-browser vitals <url> --json` |
+| Vitals | see check 9 (Chrome DevTools MCP trace first) | `agent-browser vitals <url> --json` |
 
 In agent-browser, each `set media` call sets both the colour scheme and reduced
 motion, so `set media dark` alone turns reduced motion off. Pass both when
@@ -169,12 +169,20 @@ unless the page cannot support one (no dark mode, no data); then write
 
 - Rule: LCP is at most 2.5s, INP at most 200ms and CLS at most 0.1, and CLS is
   no worse than the baseline. [mwg]
-- How: agent-browser, `agent-browser vitals <url> --json`. Playwright has no
-  vitals command; read them in the page with a `PerformanceObserver` for
-  `largest-contentful-paint` and `layout-shift`, and treat INP as
-  "unverified" unless you drive real input. [mwg]
-- Pass: the thresholds hold on a local build. Local numbers are lab numbers;
-  say so. If the tool cannot measure a vital, write "unverified".
+- How, first choice: Chrome DevTools MCP (`chrome-devtools` in
+  `mcp-configs/mcp-servers.json`). Open the built page, resize to 360 by 800,
+  turn on 4x CPU throttling and "Slow 4G" network emulation, then record a
+  performance trace with a reload. Read LCP and CLS from the trace insights,
+  and take an accessibility-tree snapshot for the heading outline and
+  accessible names (checks S9, S15, T9). Use it only for traces and audits;
+  agent-browser stays the browser for clicking through the page. [chicote]
+- How, fallback: agent-browser, `agent-browser vitals <url> --json`.
+  Playwright has no vitals command; read them in the page with a
+  `PerformanceObserver` for `largest-contentful-paint` and `layout-shift`,
+  and treat INP as "unverified" unless you drive real input. [mwg]
+- Pass: the thresholds hold on the throttled 360px run of a local build
+  (P5). Local numbers are lab numbers; say so, and say which tool measured
+  them. If no tool can measure a vital, write "unverified".
 
 ## 3. Report format
 

@@ -107,7 +107,7 @@ look. Express every colour, size, radius, shadow and duration as a token:
 |---|---|
 | Style, palette or font ideas, UX rules by product type | `ui-ux-pro-max` (search its data) |
 | Upgrade an existing site | `redesign-skill` |
-| Motion beyond simple transitions | `motion-foundations`, then `motion-patterns` |
+| Motion beyond simple transitions | React: `motion-foundations`, then `motion-patterns`. Static HTML: `references/motion-static.md` (same library, plain-JS API) |
 | Fine polish: spacing, hit areas, text wrap | `make-interfaces-feel-better` |
 | Current CSS and web platform features | `modern-web-guidance` (steps 5 and 6 only) |
 | Study a site or app the user likes | `references/research.md` (RECC, rea, agent-browser) |
@@ -115,6 +115,8 @@ look. Express every colour, size, radius, shadow and duration as a token:
 | Banners and social assets | `banner-design` |
 | Slide decks | `frontend-slides` |
 | Decorative 3D wireframe accent | `wireframe-solid` |
+| Diagrams: process, pricing, "how it works", architecture | `diagram-design` (install: `npx skills add cathrynlavery/diagram-design`), onboarded from MASTER.md tokens, never its own defaults |
+| Start from a reference design file, or refine against a screenshot | `references/research.md` section 5 |
 
 Load one module at a time and only the sections you need. Where a module
 contradicts this skill, this skill and the project's MASTER.md win.

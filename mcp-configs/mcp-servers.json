@@ -114,6 +114,11 @@
       "args": ["-y", "@playwright/mcp", "--browser", "chrome"],
       "description": "Browser automation and testing via Playwright"
     },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"],
+      "description": "Chrome DevTools for agents: performance traces (LCP, CLS), console, network and accessibility tree. Used by the design review's vitals check"
+    },
     "fal-ai": {
       "command": "npx",
       "args": ["-y", "fal-ai-mcp-server"],

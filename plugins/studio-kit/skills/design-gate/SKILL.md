@@ -73,6 +73,16 @@ Hallmark is a separate, optional skill. This command wraps it and never copies i
 
 Exit codes: `0` pass or skipped, `1` blocked, `2` usage or runtime error.
 
+## Performance and Accessibility Evidence
+
+The Hallmark render tier checks layout, but it does not measure speed or read the accessibility tree.
+Before a release, after the gate passes, run check 9 of the unified design skill's `visual-check.md`:
+a Chrome DevTools MCP performance trace of the built page at 360px with 4x CPU and slow 4G throttling,
+plus an accessibility-tree snapshot. Report the result beside the gate summary, for example
+`vitals (360px, throttled): LCP 1.9s · CLS 0.02 · a11y tree: 0 unnamed controls`. When the
+`chrome-devtools` MCP server is not connected, say `vitals: NOT RUN` and fall back to
+`agent-browser vitals`. Never report vitals you did not measure.
+
 ## Prerequisites
 
 - **Hallmark skill**, version 2.0.0: `npx skills add nutlope/hallmark -g`. The gate looks in

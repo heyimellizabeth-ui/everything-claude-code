@@ -21,7 +21,8 @@ const EXTERNAL_SKILLS = new Set([
   'redesign-skill',
   'modern-web-guidance',
   'brand',
-  'banner-design'
+  'banner-design',
+  'diagram-design'
 ]);
 
 let passed = 0;

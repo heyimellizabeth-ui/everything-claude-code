@@ -64,4 +64,8 @@ Animate transform and opacity only. Honour `prefers-reduced-motion`.
 
 ## 7. Never do
 Project-specific anti-patterns.
+
+## 8. References
+Inspiration only (research.md section 5): reference file, and what was borrowed
+(structure, rhythm or radius system). Never a brand name, logo, colour or typeface.
 ```
