@@ -200,7 +200,8 @@ async function runTests() {
   fs.writeFileSync(path.join(library, 'Badge.md'), [
     '---', 'type: component', 'name: Badge', 'status: approved', 'category: feedback', 'astryx: [Badge]',
     "static: '<span>'", 'variants: [neutral]', 'states: [default]', 'tokens: [--color-accent]', 'rules: [C6]',
-    'source: studio-kit', 'updated: 2026-12-03', '---', '', '# Badge', '', '## Notes', '',
+    'source: studio-kit', 'updated: 2026-12-03', '---', '', '# Badge', '',
+    '## VS Code snippets', '', '```html studio-badge', '<span>Ready</span>', '```', '', '## Notes', '',
   ].join('\n'));
   const srv = server.createServer({ port: 0, project, library });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
@@ -222,6 +223,13 @@ async function runTests() {
       assert.strictEqual(data.hasMaster, false);
       assert.strictEqual(data.library.components.length, 1);
       assert.deepStrictEqual(data.library.errors, []);
+      assert.deepStrictEqual(data.library.components[0].snippets, [
+        { prefix: 'studio-badge', scope: 'html', code: '<span>Ready</span>' },
+      ]);
+      const snippet = data.library.vscodeSnippets['studio-badge'];
+      assert.strictEqual(snippet.prefix, 'studio-badge');
+      assert.strictEqual(snippet.scope, 'html');
+      assert.deepStrictEqual(snippet.body, ['<span>Ready</span>']);
     });
 
     await test('POST /api/master writes design-system/MASTER.md', async () => {

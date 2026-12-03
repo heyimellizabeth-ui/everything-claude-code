@@ -18,7 +18,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { readLibrary } = require('../scripts/lib/component-library');
+const { readLibrary, buildVSCodeSnippets } = require('../scripts/lib/component-library');
 const { cleanLayouts } = require('./site');
 
 const HERE = __dirname;
@@ -79,7 +79,11 @@ function state(opts) {
   }
   if (opts.library && fs.existsSync(opts.library)) {
     const { components, errors } = readLibrary(opts.library);
-    out.library = { components: components.map(c => Object.assign({}, c, { path: path.join(opts.library, c.file) })), errors };
+    out.library = {
+      components: components.map(c => ({ ...c, path: path.join(opts.library, c.file) })),
+      errors,
+      vscodeSnippets: buildVSCodeSnippets(components),
+    };
   }
   return out;
 }

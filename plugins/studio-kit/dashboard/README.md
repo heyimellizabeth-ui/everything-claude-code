@@ -17,3 +17,10 @@ Then open `http://127.0.0.1:4477`. In Claude Code, `/studio-dashboard` does this
 | `public/` | The page, its styles and the browser code. `server.js` bundles the browser code with the engine on each request, so there is no build step. |
 
 The Components view re-reads the library every 3 seconds, so an edit in Obsidian shows up on its own.
+
+In an approved component note, add a `## VS Code snippets` section before `## Notes`. Start each
+fence with its language and a unique completion prefix, for example `javascript studio-hero-reveal`.
+Supported languages are HTML, CSS, JavaScript, JSX, TypeScript, and TSX. Design Studio can copy each
+example as source text or download the library as `webdev-components.code-snippets`. Put that file
+under `.vscode/` in your project and type a prefix or use VS Code's **Insert Snippet** command.
+The download includes the current approved examples with valid component notes and unique prefixes.

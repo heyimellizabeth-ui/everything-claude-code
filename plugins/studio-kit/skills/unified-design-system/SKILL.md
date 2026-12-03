@@ -101,6 +101,12 @@ look. Express every colour, size, radius, shadow and duration as a token:
 | Static HTML site, no build step | native HTML + CSS variables |
 | SwiftUI / iOS 26 | `liquid-glass-design` |
 
+When the Obsidian **Webdev Component Library** is available, read its library index and the relevant
+approved component note. Use its snippet as a starting point, with the project's component layer
+and `MASTER.md` tokens. In Design Studio, **Components** shows copy actions and a VS Code snippet download.
+For a GitHub pattern, record the source permalink, license, what you adapted, and how you checked it
+in the component note. Use `## VS Code snippets` for reusable examples and keep drafts out of builds.
+
 ### 5. Build, calling a specialist only when the task needs it
 
 | Need | Module |
