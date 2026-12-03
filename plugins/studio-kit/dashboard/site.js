@@ -4,6 +4,7 @@
 // HTML out) so the browser and the tests share them.
 const { FONTS } = require('./engine/data');
 const studio = require('./engine/studio');
+const { DRAFT_PREVIEWS } = require('./draft-previews');
 
 const PAGES = [
   { id: 'home', name: 'Home' },
@@ -395,13 +396,15 @@ const SNIPPETS = {
 
 function componentPreview(eng, S, name, opts = {}) {
   const h = head(eng, S, name);
-  const g = gateChecks(eng, S);
-  const snippet = SNIPPETS[name] ? SNIPPETS[name](g, S.project || 'Sample studio') : '<p class="muted">No live preview for this component yet.</p>';
-  return `${h.open}<style>:root{${h.style}}${siteCss(S, 0, studio.tokens(eng, S).dark)}body{padding:1.25rem}.site-footer{margin-top:0}</style></head>
-<body class="${opts.showGate ? 'show-gate' : ''}">${snippet}</body></html>`;
+  const draft = Object.hasOwn(DRAFT_PREVIEWS, name) ? DRAFT_PREVIEWS[name](eng, S) : null;
+  const snippet = Object.hasOwn(SNIPPETS, name)
+    ? SNIPPETS[name](gateChecks(eng, S), S.project || 'Sample studio')
+    : '<p class="muted">No live preview for this component yet.</p>';
+  return `${h.open}<style>:root{${h.style}}${siteCss(S, 0, h.t.dark)}body{padding:1.25rem}.site-footer{margin-top:0}${draft?.css || ''}</style></head>
+<body class="${opts.showGate ? 'show-gate' : ''}">${draft?.html || snippet}${draft?.script ? `<script>${draft.script}</script>` : ''}</body></html>`;
 }
 
 module.exports = {
   PAGES, HOUSE_ACCENT, BLOCKS, MOTION_TEXT, sampleSite, exportSite, componentPreview, gateChecks, motionLevel,
-  defaultLayouts, cleanLayouts, block, esc, SNIPPETS,
+  defaultLayouts, cleanLayouts, block, esc, SNIPPETS, DRAFT_PREVIEWS,
 };
