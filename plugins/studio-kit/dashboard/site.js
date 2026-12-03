@@ -293,7 +293,7 @@ body.show-gate .gate-muted{outline:3px dashed #ef6c00;outline-offset:3px}`;
 const EDIT_CSS = `.block{position:relative}.editing .block{outline:1px dashed transparent;outline-offset:4px}
 .editing .block:hover{outline-color:#a78bfa}.editing .block.selected{outline:2px solid #7c3aed}
 .editing [data-edit]{cursor:text;border-radius:3px}.editing [data-edit]:hover{background:rgba(124,58,237,.08)}.editing [data-edit]:focus{outline:2px solid #7c3aed;outline-offset:2px}
-.block-bar{position:absolute;top:-14px;right:0;z-index:10;display:none;gap:2px;padding:2px;background:#1b1a20;border-radius:6px;font:600 12px/1 system-ui,sans-serif}
+.block-bar{position:absolute;bottom:-16px;right:0;z-index:10;display:none;gap:2px;padding:2px;background:#1b1a20;border-radius:6px;font:600 12px/1 system-ui,sans-serif}
 .editing .block:hover .block-bar,.editing .block.selected .block-bar{display:flex}
 .block-bar button,.block-bar span{min-width:28px;height:28px;padding:0 6px;border:0;border-radius:4px;background:none;color:#fff;font:inherit;cursor:pointer;display:grid;place-items:center}
 .block-bar button:hover{background:#7c3aed}.block-bar .grip{cursor:grab}.block-bar .bname{color:#c4b5fd;cursor:default}
@@ -311,8 +311,10 @@ document.addEventListener('click',function(e){var bar=e.target.closest('[data-ac
 if(e.target.closest('[data-edit]')){e.preventDefault();var b=e.target.closest('.block');if(b)send({act:'select',index:+b.getAttribute('data-block')});return;}
 var a=e.target.closest('[data-page]');if(a){e.preventDefault();send({act:'page',page:a.getAttribute('data-page')});return;}
 var b2=e.target.closest('.block');if(b2)send({act:'select',index:+b2.getAttribute('data-block')});});
-document.addEventListener('focusout',function(e){var t=e.target;if(t.hasAttribute&&t.hasAttribute('data-edit'))send({act:'edit',path:t.getAttribute('data-edit'),value:t.textContent.trim()});});
-document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.hasAttribute('data-edit')&&e.target.tagName!=='P'){e.preventDefault();e.target.blur();}});
+var orig='',cancel=false;var ed=function(t){return t.hasAttribute&&t.hasAttribute('data-edit');};var tidy=function(v){return v.replace(/\\s+/g,' ').trim();};
+document.addEventListener('focusin',function(e){if(ed(e.target))orig=e.target.textContent;});
+document.addEventListener('focusout',function(e){var t=e.target;if(!ed(t))return;var v=tidy(t.textContent);if(cancel||!v){cancel=false;t.textContent=orig;return;}if(t.textContent!==v)t.textContent=v;if(v!==tidy(orig))send({act:'edit',path:t.getAttribute('data-edit'),value:v});});
+document.addEventListener('keydown',function(e){if(!ed(e.target))return;if(e.key==='Escape'){e.preventDefault();cancel=true;e.target.blur();}else if(e.key==='Enter'&&e.target.tagName!=='P'){e.preventDefault();e.target.blur();}});
 var line=document.createElement('div');line.className='drop-line';var target=null;
 function spot(e){var b=e.target.closest('.block');var main=document.querySelector('main');if(!b){var bs=main.querySelectorAll('.block');if(!bs.length)return{index:0,before:null};var last=bs[bs.length-1];return{index:bs.length,before:null,after:last};}
 var r=b.getBoundingClientRect();var i=+b.getAttribute('data-block');return e.clientY<r.top+r.height/2?{index:i,before:b}:{index:i+1,after:b};}
@@ -321,8 +323,7 @@ document.addEventListener('dragover',function(e){e.preventDefault();var s=spot(e
 document.addEventListener('dragleave',function(e){if(!e.relatedTarget&&line.parentNode)line.parentNode.removeChild(line);});
 document.addEventListener('drop',function(e){e.preventDefault();if(line.parentNode)line.parentNode.removeChild(line);var d=e.dataTransfer.getData('text/plain')||'';var s=target||{index:0};
 if(d.indexOf('new:')===0)send({act:'insert',type:d.slice(4),index:s.index});else if(d.indexOf('move:')===0)send({act:'move',from:+d.slice(5),to:s.index});});
-window.addEventListener('scroll',function(){send({act:'scroll',y:window.scrollY});},{passive:true});
-if(window.__scroll)window.scrollTo(0,window.__scroll);})();`;
+})();`;
 
 // ---------- pages ----------
 
@@ -353,11 +354,16 @@ function sampleSite(eng, S, page, opts = {}) {
     return `<div class="block${opts.selected === i ? ' selected' : ''}" data-block="${i}" style="--i:${i}">${bar}${inner}</div>`;
   }).join('\n');
   const empty = opts.edit && !blocks.length ? '<div class="empty-drop">Drag a block here from the left</div>' : '';
-  const nav = opts.exportFiles ? '' : `<script>document.addEventListener('click',function(e){var a=e.target.closest('[data-page]');if(a&&!document.body.classList.contains('editing')){e.preventDefault();parent.postMessage({studioPage:a.getAttribute('data-page')},'*');}});</script>`;
+  // Dashboard only: page links, undo keys, and keeping the scroll position across re-renders.
+  const nav = opts.exportFiles ? '' : `<script>(function(){var send=function(m){parent.postMessage({studio:m},'*');};
+document.addEventListener('click',function(e){var a=e.target.closest('[data-page]');if(a&&!document.body.classList.contains('editing')){e.preventDefault();parent.postMessage({studioPage:a.getAttribute('data-page')},'*');}});
+document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(!(e.metaKey||e.ctrlKey)||(k!=='z'&&k!=='y')||e.target.isContentEditable||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();send({act:e.shiftKey||k==='y'?'redo':'undo'});});
+window.addEventListener('scroll',function(){send({act:'scroll',y:window.scrollY});},{passive:true});
+var y=${Number(opts.scroll) || 0};if(y)window.scrollTo(0,y);})();</script>`;
   const classes = [opts.showGate ? 'show-gate' : '', opts.edit ? 'editing' : ''].filter(Boolean).join(' ');
   return `${h.open}<style>:root{${h.style}}${siteCss(S, level)}${opts.edit ? EDIT_CSS : ''}</style></head>
 <body${classes ? ` class="${classes}"` : ''}${opts.still ? ' data-still' : ''}>${navHtml(p, name, g, link)}<main>${body}${empty}</main>${footer(name, g, link)}
-<script>${opts.edit ? `window.__scroll=${Number(opts.scroll) || 0};` : ''}${SCRIPT}${opts.edit ? EDIT_SCRIPT : ''}</script>${nav}
+<script>${SCRIPT}${opts.edit ? EDIT_SCRIPT : ''}</script>${nav}
 </body></html>`;
 }
 

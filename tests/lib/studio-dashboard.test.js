@@ -126,6 +126,23 @@ async function runTests() {
     assert.ok(empty.includes('Drag a block here'));
   });
 
+  await test('preview keeps its scroll and sends undo keys in both modes', () => {
+    for (const edit of [false, true]) {
+      const html = site.sampleSite(jsEngine, BASE, 'home', { edit, scroll: 420, still: true });
+      assert.ok(html.includes('var y=420;if(y)window.scrollTo(0,y)'), `scroll restored (edit ${edit})`);
+      assert.ok(html.includes("act:'scroll'"), `scroll reported (edit ${edit})`);
+      assert.ok(html.includes("'redo':'undo'"), `undo keys forwarded (edit ${edit})`);
+    }
+  });
+
+  await test('inline text edits are tidied and Escape cancels them', () => {
+    const html = site.sampleSite(jsEngine, BASE, 'home', { edit: true });
+    assert.ok(html.includes("v.replace(/\\s+/g,' ').trim()"), 'spaces collapsed');
+    assert.ok(html.includes("e.key==='Escape'"), 'Escape handled');
+    assert.ok(html.includes('if(cancel||!v){cancel=false;t.textContent=orig;return;}'), 'cancel or empty restores the text');
+    assert.ok(html.includes('.block-bar{position:absolute;bottom:-16px'), 'block toolbar stays off the text and the header');
+  });
+
   await test('every block type renders with its defaults and variants', () => {
     for (const [type, def] of Object.entries(site.BLOCKS)) {
       for (const [variant] of def.variants) {
