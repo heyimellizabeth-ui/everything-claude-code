@@ -18,7 +18,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { readLibrary, buildVSCodeSnippets } = require('../scripts/lib/component-library');
+const { readLibrary, buildVSCodeSnippets, parseFrontMatter } = require('../scripts/lib/component-library');
 const { cleanLayouts } = require('./site');
 
 const HERE = __dirname;
@@ -27,13 +27,14 @@ const MAX_BODY = 2 * 1024 * 1024;
 const EXPORT_FILES = new Set(['index.html', 'about.html', 'services.html', 'contact.html']);
 
 function parseArgs(argv) {
-  const opts = { port: 4477, project: '', library: process.env.STUDIO_LIBRARY || '' };
+  const opts = { port: 4477, project: '', library: process.env.STUDIO_LIBRARY || '', sites: process.env.STUDIO_SITES || '' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const v = argv[i + 1];
     if (a === '--port') { opts.port = Number(v); i++; }
     else if (a === '--project') { opts.project = v ? path.resolve(v) : ''; i++; }
     else if (a === '--library') { opts.library = v ? path.resolve(v) : ''; i++; }
+    else if (a === '--sites') { opts.sites = v ? path.resolve(v) : ''; i++; }
     else throw new Error(`Unknown argument: ${a}`);
   }
   if (!Number.isInteger(opts.port) || opts.port < 0 || opts.port > 65535) throw new Error('--port needs a number');
@@ -66,8 +67,40 @@ load('public/app');
 })();`;
 }
 
+// Site themes: notes in the vault's "Webdev Site Library" (written by the site-library skill) whose
+// front matter has theme-bg, theme-surface, theme-text, theme-muted, theme-border and theme-accent.
+// Only six-digit hex colours are accepted, so a note cannot inject CSS into the preview.
+const THEME_FIELDS = ['bg', 'surface', 'text', 'muted', 'border', 'accent'];
+function sitesFolder(opts) {
+  if (opts.sites) return opts.sites;
+  if (!opts.library) return '';
+  const guess = path.join(path.dirname(opts.library), 'Webdev Site Library');
+  return fs.existsSync(guess) ? guess : '';
+}
+function readSiteThemes(dir) {
+  if (!dir) return [];
+  let files;
+  try { files = fs.readdirSync(dir); } catch (_e) { return []; }
+  const themes = [];
+  for (const file of files.filter(f => f.endsWith('.md')).sort()) {
+    let parsed;
+    try { parsed = parseFrontMatter(fs.readFileSync(path.join(dir, file), 'utf8')); } catch (_e) { continue; }
+    const d = parsed && parsed.data;
+    if (!d || d.type !== 'site') continue;
+    const theme = { name: String(d.name || path.basename(file, '.md')).slice(0, 80), kind: ['own', 'client', 'reference'].includes(d.kind) ? d.kind : 'own' };
+    if (!THEME_FIELDS.every(k => {
+      const value = d['theme-' + k];
+      return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+    })) continue;
+    for (const k of THEME_FIELDS) theme[k] = d['theme-' + k].toLowerCase();
+    themes.push(theme);
+  }
+  return themes.slice(0, 60);
+}
+
 function state(opts) {
-  const out = { project: '', projectName: '', hasMaster: false, library: null, libraryPath: opts.library || '' };
+  const sites = sitesFolder(opts);
+  const out = { project: '', projectName: '', hasMaster: false, library: null, libraryPath: opts.library || '', sitesPath: sites, siteThemes: readSiteThemes(sites) };
   if (opts.project) {
     out.project = opts.project;
     out.projectName = path.basename(opts.project);
@@ -174,7 +207,9 @@ if (require.main === module) {
     console.log(`Design dashboard: http://127.0.0.1:${port}`);
     if (opts.project) console.log(`Project: ${opts.project}`);
     console.log(opts.library ? `Library: ${opts.library}` : 'Library: not set (pass --library or STUDIO_LIBRARY)');
+    const sites = sitesFolder(opts);
+    console.log(sites ? `Site themes: ${readSiteThemes(sites).length} from ${sites}` : 'Site themes: none (pass --sites or keep "Webdev Site Library" next to the library)');
   });
 }
 
-module.exports = { parseArgs, bundle, state, createServer };
+module.exports = { parseArgs, bundle, state, createServer, readSiteThemes };

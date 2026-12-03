@@ -23,7 +23,7 @@ let future = [];
 let lastKey = '';
 let lastAt = 0;
 let panelStale = false;
-let server = { library: null, project: '', projectName: '', hasMaster: false, libraryPath: '', pages: null };
+let server = { library: null, project: '', projectName: '', hasMaster: false, libraryPath: '', pages: null, siteThemes: [] };
 let layoutsFromServer = false;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -232,8 +232,18 @@ function renderStylePanel(box) {
   ]));
   box.appendChild(el('div', { class: 'field' }, [
     el('span', { class: 'label', text: 'Theme' }),
-    el('div', { class: 'seg', role: 'group', 'aria-label': 'Theme' }, ['light', 'dark'].map(m => el('button', { type: 'button', 'aria-pressed': String(S.mode === m), text: m === 'light' ? 'Light' : 'Dark', onclick: () => set({ mode: m }) }))),
+    el('div', { class: 'seg seg-wrap', role: 'group', 'aria-label': 'Theme' }, studio.MODES.map(([m, label]) => el('button', { type: 'button', 'aria-pressed': String(!S.siteTheme && S.mode === m), text: label, onclick: () => set({ mode: m, siteTheme: null }) }))),
   ]));
+  const themes = server.siteThemes || [];
+  if (themes.length) {
+    const current = S.siteTheme ? themes.findIndex(t => t.name === S.siteTheme.name) : -1;
+    box.appendChild(select('From my sites', 'c-site-theme', [['', 'None']].concat(themes.map((t, i) => [String(i), t.name + (t.kind === 'reference' ? ' (reference)' : '')])), current >= 0 ? String(current) : '', v => {
+      const t = themes[Number(v)];
+      if (v === '' || !t) { set({ siteTheme: null }); return; }
+      set({ siteTheme: { name: t.name, bg: t.bg, surface: t.surface, text: t.text, muted: t.muted, border: t.border }, accent: t.accent });
+    }));
+    if (S.siteTheme && themes[current] && themes[current].kind === 'reference') box.appendChild(el('p', { class: 'hint', text: "Reference theme: someone else's colours. Use it to compare, not to ship." }));
+  }
 
   box.appendChild(el('h2', { text: 'Dials' }));
   DIALS.forEach((d, i) => {
@@ -271,7 +281,7 @@ function renderGate() {
     el('span', {}, [el('strong', { text: c.name }), el('span', { class: 'd', text: c.detail })]),
   ])))];
   if (checks.some(c => (c.id === 'button' || c.id === 'link') && c.state !== 'ok')) {
-    const fix = eng.fixAccent(S.accent, PRESETS[S.preset][S.mode].bg);
+    const fix = eng.fixAccent(S.accent, studio.tokens(eng, S).pal.bg);
     if (fix && fix !== S.accent) nodes.push(el('button', { type: 'button', class: 'btn', text: 'Fix accent to ' + fix, onclick: () => set({ accent: fix }, { quiet: true }) }));
   }
   box.replaceChildren(...nodes);

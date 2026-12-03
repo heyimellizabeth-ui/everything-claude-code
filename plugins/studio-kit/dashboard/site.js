@@ -240,8 +240,8 @@ ${level >= 2 ? '.btn:active{transform:scale(.97)}.btn{transition:background-colo
 @media (prefers-reduced-motion:reduce){.js .block:not(.in),.js .block:not(.in) .card{transform:none}.js .block,.js .block .card{transition:opacity 200ms linear;transition-delay:0ms}.btn:active{transform:none}}`;
 }
 
-function siteCss(S, level) {
-  return `*{box-sizing:border-box}html{color-scheme:${S.mode}}body{margin:0;background:var(--p-bg);color:var(--p-text);font:1rem/1.6 var(--p-body)}
+function siteCss(S, level, dark) {
+  return `*{box-sizing:border-box}html{color-scheme:${dark ? 'dark' : 'light'}}body{margin:0;background:var(--p-bg);color:var(--p-text);font:1rem/1.6 var(--p-body)}
 :root{--p-ease:cubic-bezier(.22,1,.36,1)}
 h1,h2,h3{font-family:var(--p-display);font-weight:var(--p-dw);letter-spacing:var(--p-track);text-transform:var(--p-case);line-height:1.15;text-wrap:balance;margin:0 0 .5em}
 h1{font-size:var(--p-h)}h2{font-size:1.5rem}h3{font-size:1.15rem}p{margin:0 0 1em;max-width:62ch}.muted{color:var(--p-muted)}
@@ -361,7 +361,7 @@ document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(!(e
 window.addEventListener('scroll',function(){send({act:'scroll',y:window.scrollY});},{passive:true});
 var y=${Number(opts.scroll) || 0};if(y)window.scrollTo(0,y);})();</script>`;
   const classes = [opts.showGate ? 'show-gate' : '', opts.edit ? 'editing' : ''].filter(Boolean).join(' ');
-  return `${h.open}<style>:root{${h.style}}${siteCss(S, level)}${opts.edit ? EDIT_CSS : ''}</style></head>
+  return `${h.open}<style>:root{${h.style}}${siteCss(S, level, studio.tokens(eng, S).dark)}${opts.edit ? EDIT_CSS : ''}</style></head>
 <body${classes ? ` class="${classes}"` : ''}${opts.still ? ' data-still' : ''}>${navHtml(p, name, g, link)}<main>${body}${empty}</main>${footer(name, g, link)}
 <script>${SCRIPT}${opts.edit ? EDIT_SCRIPT : ''}</script>${nav}
 </body></html>`;
@@ -397,7 +397,7 @@ function componentPreview(eng, S, name, opts = {}) {
   const h = head(eng, S, name);
   const g = gateChecks(eng, S);
   const snippet = SNIPPETS[name] ? SNIPPETS[name](g, S.project || 'Sample studio') : '<p class="muted">No live preview for this component yet.</p>';
-  return `${h.open}<style>:root{${h.style}}${siteCss(S, 0)}body{padding:1.25rem}.site-footer{margin-top:0}</style></head>
+  return `${h.open}<style>:root{${h.style}}${siteCss(S, 0, studio.tokens(eng, S).dark)}body{padding:1.25rem}.site-footer{margin-top:0}</style></head>
 <body class="${opts.showGate ? 'show-gate' : ''}">${snippet}</body></html>`;
 }
 
