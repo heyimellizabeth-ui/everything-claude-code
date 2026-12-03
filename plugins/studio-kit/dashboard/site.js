@@ -7,6 +7,7 @@ const studio = require('./engine/studio');
 const { DRAFT_PREVIEWS, themeStyles } = require('./draft-previews');
 const { componentBlocks, COMPONENT_BLOCK_CSS, COMPONENT_BLOCK_SCRIPT } = require('./component-blocks');
 const { draftBlocks, DRAFT_BLOCK_CSS, DRAFT_BLOCK_SCRIPT } = require('./draft-blocks');
+const { astryxBlocks, ASTRYX_CSS, ASTRYX_THEME_CSS } = require('./astryx-blocks');
 
 const BLOCK_DRAG_TYPE = 'application/x-studio-block';
 const MAX_BLOCKS = 40;
@@ -71,6 +72,7 @@ function heading(ctx, i, p, level) {
 
 const COMPONENT_BLOCKS = componentBlocks({ editable, heading, button, esc });
 const DRAFT_BLOCKS = draftBlocks({ editable, heading });
+const ASTRYX_BLOCKS = astryxBlocks({ editable, esc, pages: PAGES });
 
 const BLOCKS = {
   hero: {
@@ -202,6 +204,7 @@ ${err ? `<p class="error" id="${id}-err">This email is missing the part after @.
   },
   ...COMPONENT_BLOCKS,
   ...DRAFT_BLOCKS,
+  ...ASTRYX_BLOCKS,
 };
 
 const COMPONENT_TYPES = new Map(Object.entries(BLOCKS)
@@ -392,6 +395,7 @@ function sampleSite(eng, S, page, opts = {}) {
   const firstHeading = blocks.findIndex(b => PAGE_HEADINGS.has(b.type));
   const hasComponent = blocks.some(b => Object.hasOwn(COMPONENT_BLOCKS, b.type));
   const hasDraft = blocks.some(b => Object.hasOwn(DRAFT_BLOCKS, b.type));
+  const hasAstryx = blocks.some(b => Object.hasOwn(ASTRYX_BLOCKS, b.type));
   const body = blocks.map((b, i) => {
     if (!Object.hasOwn(BLOCKS, b.type)) return '';
     const def = BLOCKS[b.type];
@@ -407,7 +411,7 @@ document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(!(e
 window.addEventListener('scroll',function(){send({act:'scroll',y:window.scrollY});},{passive:true});
 var y=${Number(opts.scroll) || 0};if(y)window.scrollTo(0,y);})();</script>`;
   const classes = [opts.showGate ? 'show-gate' : '', opts.edit ? 'editing' : ''].filter(Boolean).join(' ');
-  const styles = [siteCss(S, level, h.t.dark), opts.edit && EDIT_CSS, hasComponent && COMPONENT_BLOCK_CSS, hasDraft && DRAFT_BLOCK_CSS];
+  const styles = [siteCss(S, level, h.t.dark), opts.edit && EDIT_CSS, hasComponent && COMPONENT_BLOCK_CSS, hasDraft && DRAFT_BLOCK_CSS, hasAstryx && ASTRYX_CSS, hasAstryx && ASTRYX_THEME_CSS];
   if (blocks.some(b => b.type === 'themeToggle')) styles.push(themeStyles(eng, S));
   const scripts = [SCRIPT, opts.edit && EDIT_SCRIPT, hasComponent && COMPONENT_BLOCK_SCRIPT, hasDraft && DRAFT_BLOCK_SCRIPT];
   const header = blocks.some(b => b.type === 'header') ? '' : navHtml(p, name, g, link);
@@ -456,5 +460,5 @@ function componentPreview(eng, S, name, opts = {}) {
 
 module.exports = {
   PAGES, HOUSE_ACCENT, BLOCKS, MOTION_TEXT, sampleSite, exportSite, componentPreview, gateChecks, motionLevel,
-  defaultLayouts, cleanLayouts, block, esc, SNIPPETS, DRAFT_PREVIEWS, COMPONENT_TYPES, BLOCK_DRAG_TYPE, MAX_BLOCKS,
+  defaultLayouts, cleanLayouts, block, esc, SNIPPETS, DRAFT_PREVIEWS, COMPONENT_TYPES, BLOCK_DRAG_TYPE, MAX_BLOCKS, ASTRYX_BLOCKS,
 };

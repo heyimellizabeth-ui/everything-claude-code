@@ -416,6 +416,59 @@ async function runTests() {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
+  await test('every Astryx block renders without leftover markers', async () => {
+    const eng = jsEngine;
+    const types = Object.keys(site.ASTRYX_BLOCKS);
+    assert.ok(types.length >= 10, 'expected the Astryx components');
+    for (const type of types) {
+      for (const [variant] of site.BLOCKS[type].variants) {
+        const html = site.sampleSite(eng, BASE, 'home', { layouts: { home: [site.block(type, { variant })] }, edit: true });
+        assert.ok(!html.includes('%%'), `${type} ${variant} left a marker`);
+        assert.ok(!html.includes('AXID'), `${type} ${variant} left an id prefix`);
+        assert.ok(html.includes('class="astryx-block"'), `${type} ${variant} not wrapped`);
+      }
+    }
+  });
+
+  await test('Astryx blocks escape text, link to pages and get unique ids', async () => {
+    const eng = jsEngine;
+    const layouts = { home: [
+      site.block('astryxButton', { label: '<img src=x onerror=alert(1)>', to: 'about' }),
+      site.block('astryxTextinput', { placeholder: '"><script>x</script>' }),
+      site.block('astryxTextinput'),
+      site.block('astryxButton', { to: 'nowhere' }),
+    ] };
+    const html = site.sampleSite(eng, BASE, 'home', { layouts, edit: true });
+    assert.ok(!html.includes('<img src=x'));
+    assert.ok(!html.includes('<script>x</script>'));
+    assert.ok(html.includes('href="#about" data-page="about"'));
+    assert.ok(html.includes('href="#contact" data-page="contact"'), 'unknown page falls back to contact');
+    assert.ok(html.includes('data-edit="0.label"'));
+    const ids = [...html.matchAll(/ id="(_ax[^"]*)"/g)].map(m => m[1]);
+    assert.strictEqual(new Set(ids).size, ids.length, 'ids repeat across blocks');
+    const files = site.exportSite(eng, BASE, layouts);
+    assert.ok(files['index.html'].includes('href="about.html"'));
+    assert.ok(!files['index.html'].includes('data-edit'));
+  });
+
+  await test('Astryx CSS and theme tokens ship only with Astryx blocks', async () => {
+    const eng = jsEngine;
+    const marker = '--color-accent:var(--p-accent)';
+    assert.ok(!site.sampleSite(eng, BASE, 'home').includes(marker));
+    const html = site.sampleSite(eng, BASE, 'home', { layouts: { home: [site.block('astryxBanner')] } });
+    assert.ok(html.includes(marker));
+    assert.ok(html.includes('.astryx-banner') || html.includes('astryx-banner'));
+    assert.ok(!html.includes('@layer astryx-base'), 'Astryx CSS should be unlayered so the theme mapping applies');
+  });
+
+  await test('cleanLayouts keeps Astryx blocks and resets unknown stories', async () => {
+    const out = site.cleanLayouts({ home: [{ type: 'astryxBanner', props: { variant: 'bogus', title: 'Hi', extra: 'x' } }] });
+    assert.strictEqual(out.home[0].type, 'astryxBanner');
+    assert.strictEqual(out.home[0].props.variant, site.BLOCKS.astryxBanner.defaults.variant);
+    assert.strictEqual(out.home[0].props.title, 'Hi');
+    assert.ok(!Object.hasOwn(out.home[0].props, 'extra'));
+  });
+
   await test('saving without --project is refused', async () => {
     const s2 = server.createServer({ port: 0, project: '', library: '' });
     await new Promise(r => s2.listen(0, '127.0.0.1', r));
