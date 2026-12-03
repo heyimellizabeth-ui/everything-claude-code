@@ -24,7 +24,8 @@ let lastKey = '';
 let lastAt = 0;
 let panelStale = false;
 let server = { library: null, project: '', projectName: '', hasMaster: false, libraryPath: '', pages: null, siteThemes: [] };
-let layoutsFromServer = false;
+let layoutLoaded = false;
+let layoutChanged = false;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
   if (saved && saved.S && PRESETS[saved.S.preset]) S = Object.assign(S, saved.S);
@@ -114,6 +115,7 @@ function record(key) {
 function restore(json) {
   const d = JSON.parse(json);
   S = d.S;
+  layoutChanged ||= JSON.stringify(layouts) !== JSON.stringify(d.layouts);
   layouts = d.layouts;
   lastKey = '';
   syncCustomKind();
@@ -145,6 +147,7 @@ function changeLayout(fn, opts) {
   opts = opts || {};
   record(opts.key);
   fn(pageBlocks());
+  layoutChanged = true;
   persist();
   if (!opts.keepPreview) schedule();
 }
@@ -159,6 +162,34 @@ function setPath(path, value, opts) {
   if (obj && obj[key] !== value) changeLayout(() => { obj[key] = value; }, opts);
 }
 
+function addBlock(type, index = pageBlocks().length) {
+  if (typeof type !== 'string' || !Object.hasOwn(site.BLOCKS, type) || !Number.isInteger(index)) return;
+  if (pageBlocks().length >= site.MAX_BLOCKS) {
+    say(`This page can hold ${site.MAX_BLOCKS} blocks. Remove one before adding another.`);
+    return;
+  }
+  const fromLibrary = ui.view === 'components';
+  ui.view = 'studio';
+  ui.panel = 'blocks';
+  ui.edit = true;
+  selected = Math.max(0, Math.min(index, pageBlocks().length));
+  changeLayout(blocks => blocks.splice(selected, 0, site.block(type)));
+  renderPanel();
+  renderToolbar();
+  $('placement-status').textContent = `${site.BLOCKS[type].name} added to ${site.PAGES.find(page => page.id === ui.page).name}.`;
+  if (fromLibrary) $('insert-' + type)?.focus();
+}
+
+function openBlocksPanel() {
+  ui.view = 'studio';
+  ui.panel = 'blocks';
+  ui.edit = true;
+  persist();
+  renderPanel();
+  renderToolbar();
+  schedule();
+}
+
 function onFrameMessage(m) {
   if (m.act === 'page' && site.PAGES.some(p => p.id === m.page)) { ui.page = m.page; selected = null; scrollY = 0; persist(); renderToolbar(); renderPanel(); schedule(true); }
   else if (m.act === 'scroll') { scrollY = m.y; return; }
@@ -166,11 +197,19 @@ function onFrameMessage(m) {
   else if (m.act === 'edit') { setPath(m.path, m.value, { keepPreview: true }); renderPanel(); }
   else if (m.act === 'undo') undo();
   else if (m.act === 'redo') redo();
-  else if (m.act === 'insert' && site.BLOCKS[m.type]) { changeLayout(bs => bs.splice(m.index, 0, site.block(m.type))); selected = m.index; renderPanel(); }
+  else if (m.act === 'insert') { addBlock(m.type, m.index); return; }
   else if (m.act === 'move') moveBlock(m.from, m.to > m.from ? m.to - 1 : m.to);
   else if (m.act === 'up') moveBlock(m.index, m.index - 1);
   else if (m.act === 'down') moveBlock(m.index, m.index + 1);
-  else if (m.act === 'duplicate') { changeLayout(bs => bs.splice(m.index + 1, 0, JSON.parse(JSON.stringify(bs[m.index])))); selected = m.index + 1; renderPanel(); }
+  else if (m.act === 'duplicate' && pageBlocks()[m.index]) {
+    if (pageBlocks().length >= site.MAX_BLOCKS) {
+      say(`This page can hold ${site.MAX_BLOCKS} blocks. Remove one before duplicating another.`);
+      return;
+    }
+    changeLayout(bs => bs.splice(m.index + 1, 0, JSON.parse(JSON.stringify(bs[m.index]))));
+    selected = m.index + 1;
+    renderPanel();
+  }
   else if (m.act === 'remove') { changeLayout(bs => bs.splice(m.index, 1)); selected = null; renderPanel(); }
   else return;
   renderToolbar();
@@ -178,7 +217,7 @@ function onFrameMessage(m) {
 
 function moveBlock(from, to) {
   const n = pageBlocks().length;
-  if (from === to || to < 0 || to >= n) return;
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from === to || from < 0 || from >= n || to < 0 || to >= n) return;
   changeLayout(bs => { const [b] = bs.splice(from, 1); bs.splice(to, 0, b); });
   selected = to;
   renderPanel();
@@ -198,7 +237,7 @@ function renderPanel() {
   box.textContent = '';
   box.appendChild(el('div', { class: 'seg panel-tabs', role: 'group', 'aria-label': 'Panel' }, [
     el('button', { type: 'button', 'aria-pressed': String(ui.panel === 'style'), text: 'Style', onclick: () => { ui.panel = 'style'; persist(); renderPanel(); } }),
-    el('button', { type: 'button', 'aria-pressed': String(ui.panel === 'blocks'), text: 'Blocks', onclick: () => { ui.panel = 'blocks'; persist(); renderPanel(); } }),
+    el('button', { id: 'blocks-tab', type: 'button', 'aria-pressed': String(ui.panel === 'blocks'), text: 'Page blocks', onclick: openBlocksPanel }),
   ]));
   if (ui.panel === 'blocks') renderBlocksPanel(box); else renderStylePanel(box);
   box.appendChild(renderActions());
@@ -299,18 +338,35 @@ function updateLive() {
   renderGate();
 }
 
+function libraryBlockType(note) {
+  return note.status === 'retired' ? undefined : site.COMPONENT_TYPES.get(note.name);
+}
+
+function paletteButton(type, label, detail) {
+  return el('li', {}, [el('button', {
+    id: 'insert-' + type,
+    type: 'button', class: 'palette-item', draggable: 'true', 'aria-label': 'Add ' + label,
+    ondragstart: e => {
+      if (!ui.edit) { e.preventDefault(); openBlocksPanel(); return; }
+      e.dataTransfer.setData(site.BLOCK_DRAG_TYPE, 'new:' + type);
+      e.dataTransfer.effectAllowed = 'copy';
+    },
+    onclick: () => addBlock(type),
+  }, [el('strong', { text: label }), detail ? el('span', { text: detail }) : null])]);
+}
+
 function renderBlocksPanel(box) {
-  box.appendChild(el('h2', { text: 'Add a block' }));
-  box.appendChild(el('p', { class: 'small-hint', text: 'Drag a block onto the page, or press it to add it at the end.' }));
-  const lib = server.library ? server.library.components : [];
-  box.appendChild(el('ul', { class: 'palette' }, Object.entries(site.BLOCKS).map(([type, def]) => {
-    const note = def.component && lib.find(c => c.name === def.component);
-    return el('li', {}, [el('button', {
-      type: 'button', class: 'palette-item', draggable: 'true',
-      ondragstart: e => { e.dataTransfer.setData('text/plain', 'new:' + type); e.dataTransfer.effectAllowed = 'copy'; },
-      onclick: () => { const n = pageBlocks().length; changeLayout(bs => bs.push(site.block(type))); selected = n; renderPanel(); },
-    }, [el('strong', { text: def.name }), el('span', { text: def.component ? (note ? 'Library: ' + def.component : def.component) : 'Layout' })])]);
-  })));
+  box.appendChild(el('h2', { text: 'Components' }));
+  box.appendChild(el('p', { class: 'small-hint', text: 'Drag onto the page to place a component, or select it to add it at the end.' }));
+  const notes = new Map((server.library?.components || []).map(note => [note.name, note]));
+  const available = [...site.COMPONENT_TYPES.keys()].sort().map(name => notes.get(name) || { name });
+  const entries = available.filter(libraryBlockType).map(note => paletteButton(libraryBlockType(note), note.name, note.status === 'draft' ? 'Draft' : ''));
+  if (entries.length) box.appendChild(el('ul', { class: 'palette' }, entries));
+  else box.appendChild(el('p', { class: 'small-hint', text: 'No placeable components in this library.' }));
+
+  const extra = Object.entries(site.BLOCKS).filter(([type, def]) => !def.component || site.COMPONENT_TYPES.get(def.component) !== type);
+  box.appendChild(el('h2', { text: 'Layout blocks' }));
+  box.appendChild(el('ul', { class: 'palette' }, extra.map(([type, def]) => paletteButton(type, def.name))));
 
   const blocks = pageBlocks();
   box.appendChild(el('h2', { text: 'On this page' }));
@@ -322,7 +378,7 @@ function renderBlocksPanel(box) {
   if (!b) return;
   const def = site.BLOCKS[b.type];
   box.appendChild(el('h2', { text: 'Edit ' + def.name }));
-  box.appendChild(select('Layout', 'b-variant', def.variants, b.props.variant, v => { changeLayout(bs => { bs[selected].props.variant = v; }); renderPanel(); }));
+  if (def.variants.length > 1) box.appendChild(select('Layout', 'b-variant', def.variants, b.props.variant, v => { changeLayout(bs => { bs[selected].props.variant = v; }); renderPanel(); }));
   def.fields.forEach(([key, label, kind]) => {
     box.appendChild(liveField(label, 'b-' + key, b.props[key], selected + '.' + key, kind === 'textarea'));
     if ((key === 'primary' || key === 'secondary') && b.props[key + 'To'] !== undefined) {
@@ -354,7 +410,7 @@ function renderActions() {
   actions.appendChild(el('button', { type: 'button', class: 'btn', disabled: noProject, text: 'Save page layouts', onclick: savePages }));
   actions.appendChild(el('button', { type: 'button', class: 'btn', disabled: noProject, text: 'Export the 4 pages as HTML', onclick: exportPages }));
   actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Copy build prompt', onclick: copyPrompt }));
-  actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Reset pages to the starter layout', onclick: () => { record(); layouts = site.defaultLayouts(); selected = null; persist(); renderPanel(); schedule(); } }));
+  actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Reset pages to the starter layout', onclick: () => { record(); layoutChanged = true; layouts = site.defaultLayouts(); selected = null; persist(); renderPanel(); schedule(); } }));
   actions.appendChild(el('p', { class: 'status', id: 'status', role: 'status' }));
   return actions;
 }
@@ -510,7 +566,10 @@ function renderComponents(force) {
       el('dt', { text: 'Variants' }), el('dd', { text: (c.variants || []).join(', ') }),
       el('dt', { text: 'Rules' }), el('dd', { text: (c.rules || []).join(' ') }),
     ]),
-    (c.snippets || []).length ? el('div', { class: 'component-snippets' }, c.snippets.map(snippetAction)) : null,
+    el('div', { class: 'component-snippets' }, [
+      libraryBlockType(c) && el('button', { type: 'button', class: 'btn', text: `Add to ${site.PAGES.find(page => page.id === ui.page).name}`, onclick: () => addBlock(libraryBlockType(c)) }),
+      ...(c.snippets || []).map(snippetAction),
+    ].filter(Boolean)),
     el('a', { href: 'obsidian://open?path=' + encodeURIComponent(c.path), text: 'Open in Obsidian' }),
   ])));
 }
@@ -519,12 +578,12 @@ function refresh() {
   return window.fetch('/api/state').then(r => r.json()).then(data => {
     const changed = JSON.stringify(data) !== JSON.stringify(server);
     server = data;
-    if (data.pages && !layoutsFromServer) {
-      layoutsFromServer = true;
+    if (!layoutLoaded && data.pages && !layoutChanged) {
       layouts = site.cleanLayouts(data.pages);
       persist();
       schedule();
     }
+    layoutLoaded = true;
     $('project-label').textContent = server.project ? 'Project: ' + server.project : 'No project folder (Save is off)';
     if (changed) {
       if ($('controls').contains(document.activeElement)) panelStale = true; else renderPanel();
@@ -536,7 +595,16 @@ function refresh() {
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { ui.view = b.dataset.view; persist(); schedule(); renderComponents(true); }));
 $('download-snippets').addEventListener('click', downloadSnippets);
 $('show-gate').addEventListener('change', e => { ui.showGate = e.target.checked; persist(); schedule(); });
-$('edit-toggle').addEventListener('click', () => { ui.edit = !ui.edit; if (ui.edit) ui.panel = 'blocks'; else selected = null; persist(); renderPanel(); schedule(); });
+$('edit-toggle').addEventListener('click', () => {
+  if (!ui.edit) { openBlocksPanel(); return; }
+  ui.edit = false;
+  ui.panel = 'style';
+  selected = null;
+  persist();
+  renderPanel();
+  renderToolbar();
+  schedule();
+});
 $('undo').addEventListener('click', undo);
 $('redo').addEventListener('click', redo);
 // A library update that arrived while a control was in use is shown once you leave the panel.

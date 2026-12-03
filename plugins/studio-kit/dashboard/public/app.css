@@ -85,6 +85,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.danger { color: var(--bad); }
 .btn.edit-toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .small-hint { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+.placement-status:empty { margin: 0; }
 .palette { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .palette-item { width: 100%; min-height: 56px; display: grid; gap: .1rem; text-align: left; padding: .5rem .625rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: grab; }
 .palette-item:hover { border-color: var(--accent); }
