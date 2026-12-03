@@ -8,7 +8,8 @@ const KINDS = [
   { id: 'dashboard', name: 'Dashboard or tool', dials: [3, 2, 7], preset: 'product', audience: 'daily users' },
   { id: 'app', name: 'App screen', dials: [4, 4, 6], preset: 'product', audience: 'signed-in users' },
   { id: 'public', name: 'Public service or health', dials: [3, 2, 5], preset: 'trust', audience: 'everyone, including assistive tech users' },
-  { id: 'experimental', name: 'Experimental or agency', dials: [9, 2, 3], preset: 'brutalist', audience: 'design-literate visitors' }
+  { id: 'experimental', name: 'Experimental or agency', dials: [9, 2, 3], preset: 'brutalist', audience: 'design-literate visitors' },
+  { id: 'custom', name: 'Custom', dials: [5, 4, 5], preset: 'minimal', audience: 'the audience you describe' }
 ];
 
 const FONTS = [
@@ -55,7 +56,8 @@ const COPY = {
   dashboard: ['Orders this week', 'Live view of orders, returns and stock across both warehouses.', '1,284', 'orders, up 6.2% on last week', [['Returns', '3.1%', 'Below the 4% target.'], ['Low stock', '7 items', 'Reorder before Friday.'], ['Fulfilment', '1.8 days', 'Average dispatch time.']]],
   app: ['Good morning, Lizzy', 'You have three bookings today and one message waiting.', '3', 'bookings today', [['Next', '10:30 Studio A', 'Portrait session, 90 minutes.'], ['Inbox', '1 new message', 'From the club committee.'], ['Tasks', '2 open', 'Invoice and gear check.']]],
   public: ['Book a vaccination appointment', 'It takes about 5 minutes. You will need your date of birth and postcode.', '5 min', 'to complete', [['Step 1', 'Check eligibility', 'Answer three questions.'], ['Step 2', 'Choose a location', 'Search by postcode.'], ['Step 3', 'Pick a time', 'Get a confirmation by text.']]],
-  experimental: ['MAKE NOISE, SHIP LOUD', 'A studio for brands that would rather be remembered than liked.', '47', 'launches, zero templates', [['Index', '001 Identity', 'Systems that break on purpose.'], ['Index', '002 Motion', 'Type that moves like a machine.'], ['Index', '003 Sound', 'Brand audio and sonic logos.']]]
+  experimental: ['MAKE NOISE, SHIP LOUD', 'A studio for brands that would rather be remembered than liked.', '47', 'launches, zero templates', [['Index', '001 Identity', 'Systems that break on purpose.'], ['Index', '002 Motion', 'Type that moves like a machine.'], ['Index', '003 Sound', 'Brand audio and sonic logos.']]],
+  custom: ['Your project, your way', 'Describe what you are building and who it is for, and the studio shapes the page around it.', '1', 'design file every page follows', [['Start', 'Describe it', 'Name the kind of site and the audience.'], ['Shape', 'Pick a style', 'Choose a preset, fonts and an accent.'], ['Check', 'Run the gate', 'Contrast, motion and slop checks run live.']]]
 };
 
 module.exports = { KINDS, FONTS, PRESETS, DIALS, COPY };

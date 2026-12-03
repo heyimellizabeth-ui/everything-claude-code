@@ -11,8 +11,8 @@ Then open `http://127.0.0.1:4477`. In Claude Code, `/studio-dashboard` does this
 
 | File | What it does |
 | --- | --- |
-| `server.js` | Node server, no dependencies. Serves the page, `/api/state` (project and library) and `POST /api/master` (writes `design-system/MASTER.md`). Listens on 127.0.0.1 only and refuses cross-origin saves. |
-| `site.js` | Builds the sample site pages and the component previews from the studio tokens. |
+| `server.js` | Node server, no dependencies. Serves the page, `/api/state` (project and library) and `POST /api/master` (writes `design-system/MASTER.md`). `POST /api/pages` (`pages.json`) and `POST /api/export` (`preview/*.html`). Listens on 127.0.0.1 only and refuses cross-origin saves. |
+| `site.js` | The page blocks (each tied to a library component), the sample site in view and edit mode, motion levels, HTML export and the component previews. |
 | `engine/` | The studio engine, copied from `prototypes/design-studio-lab/engine`. A test keeps the copies identical. |
 | `public/` | The page, its styles and the browser code. `server.js` bundles the browser code with the engine on each request, so there is no build step. |
 

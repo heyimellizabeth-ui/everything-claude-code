@@ -68,3 +68,22 @@ button, input, select { font: inherit; color: inherit; }
 .comp dd { margin: 0; }
 .comp a { color: var(--accent-text); font-weight: 600; padding: 0 1rem .875rem; display: inline-block; }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .controls { max-height: none; border-right: 0; border-bottom: 1px solid var(--border); } }
+.panel-tabs { display: flex; margin-bottom: 1rem; }
+.panel-tabs button { flex: 1; }
+.btn.small { min-height: 36px; font-size: .875rem; padding: 0 .75rem; }
+.btn.danger { color: var(--bad); }
+.btn.edit-toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.small-hint { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+.palette { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.palette-item { width: 100%; min-height: 56px; display: grid; gap: .1rem; text-align: left; padding: .5rem .625rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: grab; }
+.palette-item:hover { border-color: var(--accent); }
+.palette-item strong { font-size: .875rem; }
+.palette-item span { font-size: .75rem; color: var(--muted); }
+.outline { margin: 0; padding-left: 1.25rem; display: grid; gap: .25rem; }
+.outline-item { width: 100%; text-align: left; padding: .35rem .5rem; border: 1px solid transparent; border-radius: 6px; background: none; cursor: pointer; font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outline-item[aria-pressed=true] { border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.field textarea { width: 100%; min-width: 0; padding: .5rem .625rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font: inherit; resize: vertical; }
+.item { border: 1px solid var(--border); border-radius: 8px; padding: .5rem .75rem .75rem; margin: 0 0 .75rem; }
+.item legend { font-size: .8125rem; font-weight: 600; color: var(--muted); padding: 0 .25rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.actions h2 { margin-top: 1.5rem; }

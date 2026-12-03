@@ -22,7 +22,9 @@
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Page" id="pages"></div>
         <div class="seg" role="group" aria-label="Screen width" id="widths"></div>
-        <label class="toggle"><input type="checkbox" id="show-gate" checked> Mark problems on the page</label>
+        <button type="button" class="btn edit-toggle" id="edit-toggle" aria-pressed="false">Edit page</button>
+        <button type="button" class="btn" id="undo" disabled>Undo</button>
+        <label class="toggle"><input type="checkbox" id="show-gate" checked> Mark problems</label>
       </div>
       <div class="stage" id="stage"><div class="frame-wrap" id="frame-wrap"><iframe id="preview" title="Live preview of the sample site"></iframe></div></div>
     </section>

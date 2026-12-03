@@ -8,7 +8,8 @@
  * Usage:
  *   node dashboard/server.js [--project <dir>] [--library <dir>] [--port 4477]
  *
- * --project  folder of the site you are designing; Save writes design-system/MASTER.md there
+ * --project  folder of the site you are designing; saves go to its design-system/ folder
+ *            (MASTER.md, pages.json and preview/*.html)
  * --library  the vault's "Webdev Component Library" folder (or set STUDIO_LIBRARY)
  *
  * Listens on 127.0.0.1 only. No dependencies, no build step.
@@ -18,10 +19,12 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { readLibrary } = require('../scripts/lib/component-library');
+const { cleanLayouts } = require('./site');
 
 const HERE = __dirname;
 const MODULES = ['engine/color.js', 'engine/data.js', 'engine/studio.js', 'site.js', 'public/app.js'];
-const MAX_BODY = 256 * 1024;
+const MAX_BODY = 2 * 1024 * 1024;
+const EXPORT_FILES = new Set(['index.html', 'about.html', 'services.html', 'contact.html']);
 
 function parseArgs(argv) {
   const opts = { port: 4477, project: '', library: process.env.STUDIO_LIBRARY || '' };
@@ -69,6 +72,10 @@ function state(opts) {
     out.project = opts.project;
     out.projectName = path.basename(opts.project);
     out.hasMaster = fs.existsSync(path.join(opts.project, 'design-system', 'MASTER.md'));
+    const pagesFile = path.join(opts.project, 'design-system', 'pages.json');
+    if (fs.existsSync(pagesFile)) {
+      try { out.pages = cleanLayouts(JSON.parse(fs.readFileSync(pagesFile, 'utf8')).pages); } catch (_e) { out.pages = null; }
+    }
   }
   if (opts.library && fs.existsSync(opts.library)) {
     const { components, errors } = readLibrary(opts.library);
@@ -115,15 +122,33 @@ function createServer(opts) {
       if (req.method === 'GET' && url.pathname === '/app.css') return send(res, 200, 'text/css; charset=utf-8', fs.readFileSync(path.join(HERE, 'public', 'app.css')));
       if (req.method === 'GET' && url.pathname === '/app.js') return send(res, 200, 'text/javascript; charset=utf-8', bundle());
       if (req.method === 'GET' && url.pathname === '/api/state') return send(res, 200, 'application/json', JSON.stringify(state(opts)));
-      if (req.method === 'POST' && url.pathname === '/api/master') {
+      if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
         if (!sameOrigin(req)) return send(res, 403, 'application/json', JSON.stringify({ error: 'Cross-origin request refused' }));
-        if (!opts.project) return send(res, 400, 'application/json', JSON.stringify({ error: 'Start the dashboard with --project to save MASTER.md' }));
-        const { text } = JSON.parse(await readBody(req));
-        if (typeof text !== 'string' || !text.startsWith('# Design System')) return send(res, 400, 'application/json', JSON.stringify({ error: 'Not a MASTER.md text' }));
-        const file = path.join(opts.project, 'design-system', 'MASTER.md');
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, text);
-        return send(res, 200, 'application/json', JSON.stringify({ saved: file }));
+        if (!opts.project) return send(res, 400, 'application/json', JSON.stringify({ error: 'Start the dashboard with --project to save' }));
+        const body = JSON.parse(await readBody(req));
+        const dir = path.join(opts.project, 'design-system');
+        const bad = msg => send(res, 400, 'application/json', JSON.stringify({ error: msg }));
+        if (url.pathname === '/api/master') {
+          if (typeof body.text !== 'string' || !body.text.startsWith('# Design System')) return bad('Not a MASTER.md text');
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(path.join(dir, 'MASTER.md'), body.text);
+          return send(res, 200, 'application/json', JSON.stringify({ saved: path.join(dir, 'MASTER.md') }));
+        }
+        if (url.pathname === '/api/pages') {
+          if (!body.layouts || typeof body.layouts !== 'object') return bad('No page layouts');
+          const file = path.join(dir, 'pages.json');
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(file, JSON.stringify({ version: 1, pages: cleanLayouts(body.layouts) }, null, 2) + '\n');
+          return send(res, 200, 'application/json', JSON.stringify({ saved: file }));
+        }
+        if (url.pathname === '/api/export') {
+          const files = body.files && typeof body.files === 'object' ? Object.entries(body.files) : [];
+          if (!files.length || files.some(([name, html]) => !EXPORT_FILES.has(name) || typeof html !== 'string' || !html.startsWith('<!doctype html>'))) return bad('Not an export of the four pages');
+          const out = path.join(dir, 'preview');
+          fs.mkdirSync(out, { recursive: true });
+          for (const [name, html] of files) fs.writeFileSync(path.join(out, name), html);
+          return send(res, 200, 'application/json', JSON.stringify({ saved: out }));
+        }
       }
       return send(res, 404, 'text/plain', 'Not found');
     } catch (err) {

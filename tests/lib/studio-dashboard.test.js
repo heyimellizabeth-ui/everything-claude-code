@@ -100,6 +100,69 @@ async function runTests() {
     assert.ok(site.componentPreview(jsEngine, BASE, 'Carousel').includes('No live preview'));
   });
 
+  await test('motion dial changes the page (M10 levels, reduced motion kept)', () => {
+    const at = m => site.sampleSite(jsEngine, Object.assign({}, BASE, { dials: [5, m, 5] }), 'home');
+    assert.strictEqual(site.motionLevel(2), 0);
+    assert.strictEqual(site.motionLevel(10), 3);
+    assert.ok(!at(1).includes('.js .block:not(.in)'), 'static has no entrance');
+    assert.ok(at(4).includes('translateY(0px)'), 'calm only fades');
+    assert.ok(at(7).includes('translateY(16px)'), 'lively slides');
+    assert.ok(at(10).includes('translateY(32px) scale(.98)'), 'cinematic sequence');
+    assert.ok(at(7).includes('prefers-reduced-motion:reduce'), 'reduced motion handled');
+    assert.ok(site.sampleSite(jsEngine, BASE, 'home', { still: true }).includes('data-still'));
+  });
+
+  await test('pages are built from blocks and edit mode adds the editor', () => {
+    const layouts = site.defaultLayouts();
+    layouts.home.push(site.block('image', { label: 'Shop front' }));
+    const html = site.sampleSite(jsEngine, BASE, 'home', { layouts, edit: true, selected: 1 });
+    assert.ok(html.includes('class="block selected" data-block="1"'));
+    assert.ok(html.includes('data-edit="0.title" contenteditable="plaintext-only"'));
+    assert.ok(html.includes('aria-label="Shop front"'));
+    assert.ok(html.includes('class="editing"') || html.includes('editing'));
+    const plain = site.sampleSite(jsEngine, BASE, 'home', { layouts });
+    assert.ok(!plain.includes('contenteditable'), 'no editor outside edit mode');
+    const empty = site.sampleSite(jsEngine, BASE, 'home', { layouts: { home: [] }, edit: true });
+    assert.ok(empty.includes('Drag a block here'));
+  });
+
+  await test('every block type renders with its defaults and variants', () => {
+    for (const [type, def] of Object.entries(site.BLOCKS)) {
+      for (const [variant] of def.variants) {
+        const html = site.sampleSite(jsEngine, BASE, 'home', { layouts: { home: [site.block(type, { variant })] } });
+        assert.ok(html.includes('data-block="0"'), `${type} ${variant}`);
+      }
+    }
+  });
+
+  await test('cleanLayouts drops unknown blocks, markup tricks and bad variants', () => {
+    const out = site.cleanLayouts({ home: [{ type: 'evil', props: {} }, { type: 'hero', props: { title: '<img onerror=x>', variant: 'nope', onclick: 'x' } }], about: 'nope' });
+    assert.strictEqual(out.home.length, 1);
+    assert.strictEqual(out.home[0].props.variant, 'split');
+    assert.ok(!('onclick' in out.home[0].props));
+    const html = site.sampleSite(jsEngine, BASE, 'home', { layouts: out });
+    assert.ok(!html.includes('<img onerror'));
+    assert.deepStrictEqual(out.about, site.defaultLayouts().about);
+  });
+
+  await test('export makes four linked HTML files without the editor', () => {
+    const files = site.exportSite(jsEngine, BASE, site.defaultLayouts());
+    assert.deepStrictEqual(Object.keys(files).sort(), ['about.html', 'contact.html', 'index.html', 'services.html']);
+    for (const html of Object.values(files)) {
+      assert.ok(html.startsWith('<!doctype html>'));
+      assert.ok(html.includes('href="about.html"'));
+      assert.ok(!html.includes('contenteditable') && !html.includes('postMessage'));
+    }
+  });
+
+  await test('Custom kind exists for projects outside the presets', () => {
+    const { KINDS } = require(path.join(DASH, 'engine/data'));
+    const custom = KINDS.find(k => k.id === 'custom');
+    assert.ok(custom);
+    const S = Object.assign({}, BASE, { kind: 'custom' });
+    assert.ok(studio.output(jsEngine, Object.assign({}, S, { tab: 'master' })).includes('# Design System'));
+  });
+
   await test('parseArgs reads flags and rejects unknown ones', () => {
     const o = server.parseArgs(['--port', '5000', '--project', '.']);
     assert.strictEqual(o.port, 5000);
@@ -150,6 +213,23 @@ async function runTests() {
       assert.strictEqual(res.status, 200, res.body);
       assert.strictEqual(fs.readFileSync(path.join(project, 'design-system', 'MASTER.md'), 'utf8'), text);
       assert.strictEqual(JSON.parse((await request(port, 'GET', '/api/state')).body).hasMaster, true);
+    });
+
+    await test('POST /api/pages and /api/export write into design-system/', async () => {
+      const h = { 'Content-Type': 'application/json', Origin: `http://${host}` };
+      const layouts = site.defaultLayouts();
+      layouts.home.reverse();
+      const saved = await request(port, 'POST', '/api/pages', JSON.stringify({ layouts }), h);
+      assert.strictEqual(saved.status, 200, saved.body);
+      const file = JSON.parse(fs.readFileSync(path.join(project, 'design-system', 'pages.json'), 'utf8'));
+      assert.strictEqual(file.pages.home[0].type, 'cta');
+      assert.strictEqual(JSON.parse((await request(port, 'GET', '/api/state')).body).pages.home[0].type, 'cta');
+      const files = site.exportSite(jsEngine, BASE, layouts);
+      const exp = await request(port, 'POST', '/api/export', JSON.stringify({ files }), h);
+      assert.strictEqual(exp.status, 200, exp.body);
+      assert.ok(fs.existsSync(path.join(project, 'design-system', 'preview', 'contact.html')));
+      const sneaky = await request(port, 'POST', '/api/export', JSON.stringify({ files: { '../../evil.html': '<!doctype html>' } }), h);
+      assert.strictEqual(sneaky.status, 400);
     });
 
     await test('POST /api/master refuses other origins and other text', async () => {

@@ -13,6 +13,19 @@ or desktop width. The review gate runs live and marks problems on the page itsel
 view shows every note in the vault's `Webdev Component Library` folder, rendered with the current
 tokens. **Save MASTER.md** writes `design-system/MASTER.md` into the project.
 
+Pages are built from blocks (Hero, Cards, Text, Steps, Table, Contact form, Call to action, Image
+slot), each tied to a library component. Press **Edit page** to type straight onto the site, drag
+blocks in from the Blocks panel, drag them by their handle to reorder, and change a block's layout
+and text in the panel. **Undo** steps back. **Save page layouts** writes
+`design-system/pages.json`; **Export the 4 pages as HTML** writes `design-system/preview/`.
+
+The Motion dial shows its effect: 1 and 2 are static, 3 to 5 fade sections in, 6 to 8 slide them
+up with cards following, 9 and 10 play a longer staggered sequence (rule M10). It replays when the
+dial or the page changes, or on **Replay motion**. Reduced-motion settings keep only short fades.
+
+**What you are building** has a **Custom** option for projects outside the presets: describe what
+it is and who it is for, and the design read uses your words.
+
 ## When to Use
 
 - Picking or adjusting a project's look before building, when you want to see the effect.
@@ -57,7 +70,7 @@ pass `--library`.
 
 ## Rules
 
-- Save only writes `design-system/MASTER.md`; it never touches other project files.
+- Saving only writes inside the project's `design-system/` folder: MASTER.md, pages.json and preview/.
 - The dashboard follows the same rules as the chains: the review gate is advisory here, and
   `/design-gate` still decides before anything ships.
 - The house purple accent passes the AI-slop check under rule C10.
