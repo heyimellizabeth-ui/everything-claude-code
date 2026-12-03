@@ -19,6 +19,10 @@ let layouts = site.defaultLayouts();
 let selected = null;
 let scrollY = 0;
 let history = [];
+let future = [];
+let lastKey = '';
+let lastAt = 0;
+let panelStale = false;
 let server = { library: null, project: '', projectName: '', hasMaster: false, libraryPath: '', pages: null };
 let layoutsFromServer = false;
 try {
@@ -50,6 +54,21 @@ function select(label, id, options, value, onChange) {
   ]);
 }
 
+// A block text field that updates the preview as you type, without rebuilding the panel.
+function liveField(label, id, value, path, multi) {
+  return el('div', { class: 'field' }, [
+    el('label', { for: id, text: label }),
+    el(multi ? 'textarea' : 'input', Object.assign({ id, rows: multi ? '3' : null, oninput: e => { setPath(path, e.target.value, { key: 'field:' + path }); updateOutline(); } }, multi ? {} : { type: 'text', value: value || '' }), multi ? [value || ''] : []),
+  ]);
+}
+
+function updateOutline() {
+  document.querySelectorAll('.outline-item').forEach((b, i) => {
+    const blk = pageBlocks()[i];
+    if (blk) b.textContent = site.BLOCKS[blk.type].name + ': ' + (blk.props.title || blk.props.label || '');
+  });
+}
+
 function textField(label, id, value, onChange, multi) {
   return el('div', { class: 'field' }, [
     el('label', { for: id, text: label }),
@@ -65,22 +84,40 @@ function syncCustomKind() {
   k.audience = S.customAudience || 'the audience you describe';
 }
 
+// quiet: keep the panel as it is (a dial or picker is being dragged) and only update its labels.
 function set(patch, opts) {
+  opts = opts || {};
+  record(opts.key);
   S = Object.assign({}, S, patch);
   syncCustomKind();
   persist();
-  renderPanel();
-  schedule(opts && opts.replay);
+  if (opts.quiet) updateLive(); else renderPanel();
+  schedule(opts.replay);
 }
 
-// ---------- layout editing ----------
+// ---------- undo and redo (style and blocks) ----------
 
-function pageBlocks() { return layouts[ui.page]; }
+function snapshot() { return JSON.stringify({ S, layouts }); }
 
-function changeLayout(fn) {
-  history.push(JSON.stringify(layouts));
-  if (history.length > 50) history.shift();
-  fn(pageBlocks());
+// Call before a change. Repeats of the same key within a moment (one dial drag, one typing run) make one step.
+function record(key) {
+  const now = Date.now();
+  const merge = key && key === lastKey && now - lastAt < 800;
+  lastKey = key || '';
+  lastAt = now;
+  if (merge) return;
+  history.push(snapshot());
+  if (history.length > 80) history.shift();
+  future = [];
+}
+
+function restore(json) {
+  const d = JSON.parse(json);
+  S = d.S;
+  layouts = d.layouts;
+  lastKey = '';
+  syncCustomKind();
+  selected = null;
   persist();
   renderPanel();
   schedule();
@@ -88,34 +125,55 @@ function changeLayout(fn) {
 
 function undo() {
   if (!history.length) return;
-  layouts = JSON.parse(history.pop());
-  selected = null;
-  persist();
-  renderPanel();
-  schedule();
+  future.push(snapshot());
+  restore(history.pop());
 }
 
-function setPath(path, value) {
+function redo() {
+  if (!future.length) return;
+  history.push(snapshot());
+  restore(future.pop());
+}
+
+// ---------- layout editing ----------
+
+function pageBlocks() { return layouts[ui.page]; }
+
+// opts.key merges repeats into one undo step; opts.keepPreview skips the re-render
+// (text typed on the page is already showing there).
+function changeLayout(fn, opts) {
+  opts = opts || {};
+  record(opts.key);
+  fn(pageBlocks());
+  persist();
+  if (!opts.keepPreview) schedule();
+}
+
+function setPath(path, value, opts) {
   const parts = path.split('.');
   const b = pageBlocks()[Number(parts[0])];
   if (!b) return;
   let obj = b.props;
   for (let i = 1; i < parts.length - 1; i++) obj = obj[parts[i]];
   const key = parts[parts.length - 1];
-  if (obj && obj[key] !== value) changeLayout(() => { obj[key] = value; });
+  if (obj && obj[key] !== value) changeLayout(() => { obj[key] = value; }, opts);
 }
 
 function onFrameMessage(m) {
   if (m.act === 'page' && site.PAGES.some(p => p.id === m.page)) { ui.page = m.page; selected = null; scrollY = 0; persist(); renderToolbar(); renderPanel(); schedule(true); }
-  else if (m.act === 'scroll') scrollY = m.y;
+  else if (m.act === 'scroll') { scrollY = m.y; return; }
   else if (m.act === 'select') { selected = m.index; ui.panel = 'blocks'; persist(); renderPanel(); markSelected(); }
-  else if (m.act === 'edit') setPath(m.path, m.value);
+  else if (m.act === 'edit') { setPath(m.path, m.value, { keepPreview: true }); renderPanel(); }
+  else if (m.act === 'undo') undo();
+  else if (m.act === 'redo') redo();
   else if (m.act === 'insert' && site.BLOCKS[m.type]) { changeLayout(bs => bs.splice(m.index, 0, site.block(m.type))); selected = m.index; renderPanel(); }
   else if (m.act === 'move') moveBlock(m.from, m.to > m.from ? m.to - 1 : m.to);
   else if (m.act === 'up') moveBlock(m.index, m.index - 1);
   else if (m.act === 'down') moveBlock(m.index, m.index + 1);
   else if (m.act === 'duplicate') { changeLayout(bs => bs.splice(m.index + 1, 0, JSON.parse(JSON.stringify(bs[m.index])))); selected = m.index + 1; renderPanel(); }
   else if (m.act === 'remove') { changeLayout(bs => bs.splice(m.index, 1)); selected = null; renderPanel(); }
+  else return;
+  renderToolbar();
 }
 
 function moveBlock(from, to) {
@@ -158,8 +216,8 @@ function renderStylePanel(box) {
     set({ kind: v, preset: k.preset, dials: k.dials.slice() });
   }));
   if (S.kind === 'custom') {
-    box.appendChild(textField('What is it?', 'c-custom-name', S.customName, v => set({ customName: v.trim() })));
-    box.appendChild(textField('Who is it for?', 'c-custom-aud', S.customAudience, v => set({ customAudience: v.trim() })));
+    box.appendChild(textField('What is it?', 'c-custom-name', S.customName, v => set({ customName: v.trim() }, { quiet: true })));
+    box.appendChild(textField('Who is it for?', 'c-custom-aud', S.customAudience, v => set({ customAudience: v.trim() }, { quiet: true })));
   }
   box.appendChild(select('Style preset', 'c-preset', Object.entries(PRESETS).map(([id, p]) => [id, p.name + ': ' + p.blurb]), S.preset, v => set({ preset: v, font: PRESETS[v].font })));
   box.appendChild(select('Fonts', 'c-font', FONTS.map(f => [f.id, f.name]), S.font, v => set({ font: v })));
@@ -168,8 +226,8 @@ function renderStylePanel(box) {
   box.appendChild(el('div', { class: 'field' }, [
     el('label', { for: 'c-accent', text: 'Accent' }),
     el('div', { class: 'accent-row' }, [
-      el('input', { id: 'c-accent-pick', type: 'color', value: S.accent, 'aria-label': 'Pick the accent colour', oninput: e => set({ accent: e.target.value }) }),
-      el('input', { id: 'c-accent', type: 'text', value: S.accent, onchange: e => { if (/^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) set({ accent: '#' + e.target.value.trim().replace('#', '').toLowerCase() }); } }),
+      el('input', { id: 'c-accent-pick', type: 'color', value: S.accent, 'aria-label': 'Pick the accent colour', oninput: e => set({ accent: e.target.value }, { quiet: true, key: 'accent' }) }),
+      el('input', { id: 'c-accent', type: 'text', value: S.accent, onchange: e => { if (/^#?[0-9a-f]{6}$/i.test(e.target.value.trim())) set({ accent: '#' + e.target.value.trim().replace('#', '').toLowerCase() }, { quiet: true }); } }),
     ]),
   ]));
   box.appendChild(el('div', { class: 'field' }, [
@@ -180,25 +238,55 @@ function renderStylePanel(box) {
   box.appendChild(el('h2', { text: 'Dials' }));
   DIALS.forEach((d, i) => {
     const isMotion = d.id === 'motion';
+    const id = 'c-dial-' + d.id;
     box.appendChild(el('div', { class: 'field dial' }, [
-      el('label', { for: 'c-dial-' + d.id, text: d.name }),
-      el('output', { for: 'c-dial-' + d.id, text: String(S.dials[i]) }),
-      el('input', { id: 'c-dial-' + d.id, type: 'range', min: '1', max: '10', value: String(S.dials[i]), oninput: e => { const dials = S.dials.slice(); dials[i] = Number(e.target.value); set({ dials }, { replay: isMotion }); } }),
-      el('small', { text: isMotion ? site.MOTION_TEXT[site.motionLevel(S.dials[i])] + ' ' + studio.tokens(eng, S).dur + 'ms.' : d.lo + ' to ' + d.hi }),
+      el('label', { for: id, text: d.name }),
+      el('output', { id: id + '-out', for: id, text: String(S.dials[i]) }),
+      // Dragging only updates the labels and the preview; rebuilding the panel here would drop the slider mid-drag.
+      el('input', {
+        id, type: 'range', min: '1', max: '10', value: String(S.dials[i]),
+        oninput: e => { const dials = S.dials.slice(); dials[i] = Number(e.target.value); set({ dials }, { quiet: true, key: id }); },
+        onchange: () => { if (isMotion) { scrollY = 0; schedule(true); } },
+      }),
+      el('small', { id: id + '-hint', text: dialHint(d, i) }),
     ]));
     if (isMotion) box.appendChild(el('button', { type: 'button', class: 'btn small', text: 'Replay motion', onclick: () => { scrollY = 0; schedule(true); } }));
   });
 
-  const checks = site.gateChecks(eng, S);
   box.appendChild(el('h2', { text: 'Review gate (live)' }));
-  box.appendChild(el('ul', { class: 'checks' }, checks.map(c => el('li', {}, [
+  box.appendChild(el('div', { id: 'gate-box' }));
+  renderGate();
+}
+
+function dialHint(d, i) {
+  return d.id === 'motion' ? site.MOTION_TEXT[site.motionLevel(S.dials[i])] + ' ' + studio.tokens(eng, S).dur + 'ms.' : d.lo + ' to ' + d.hi;
+}
+
+function renderGate() {
+  const box = $('gate-box');
+  if (!box) return;
+  const checks = site.gateChecks(eng, S);
+  const nodes = [el('ul', { class: 'checks' }, checks.map(c => el('li', {}, [
     el('span', { class: 'pill ' + c.state, text: LABEL[c.state] }),
     el('span', {}, [el('strong', { text: c.name }), el('span', { class: 'd', text: c.detail })]),
-  ]))));
+  ])))];
   if (checks.some(c => (c.id === 'button' || c.id === 'link') && c.state !== 'ok')) {
     const fix = eng.fixAccent(S.accent, PRESETS[S.preset][S.mode].bg);
-    if (fix && fix !== S.accent) box.appendChild(el('button', { type: 'button', class: 'btn', text: 'Fix accent to ' + fix, onclick: () => set({ accent: fix }) }));
+    if (fix && fix !== S.accent) nodes.push(el('button', { type: 'button', class: 'btn', text: 'Fix accent to ' + fix, onclick: () => set({ accent: fix }, { quiet: true }) }));
   }
+  box.replaceChildren(...nodes);
+}
+
+// Labels that follow a quiet change, so the controls being used stay in place.
+function updateLive() {
+  DIALS.forEach((d, i) => {
+    const out = $('c-dial-' + d.id + '-out');
+    if (out) out.textContent = String(S.dials[i]);
+    const hint = $('c-dial-' + d.id + '-hint');
+    if (hint) hint.textContent = dialHint(d, i);
+  });
+  ['c-accent', 'c-accent-pick'].forEach(id => { const f = $(id); if (f && document.activeElement !== f) f.value = S.accent; });
+  renderGate();
 }
 
 function renderBlocksPanel(box) {
@@ -224,21 +312,21 @@ function renderBlocksPanel(box) {
   if (!b) return;
   const def = site.BLOCKS[b.type];
   box.appendChild(el('h2', { text: 'Edit ' + def.name }));
-  box.appendChild(select('Layout', 'b-variant', def.variants, b.props.variant, v => changeLayout(bs => { bs[selected].props.variant = v; })));
+  box.appendChild(select('Layout', 'b-variant', def.variants, b.props.variant, v => { changeLayout(bs => { bs[selected].props.variant = v; }); renderPanel(); }));
   def.fields.forEach(([key, label, kind]) => {
-    box.appendChild(textField(label, 'b-' + key, b.props[key], v => setPath(selected + '.' + key, v), kind === 'textarea'));
+    box.appendChild(liveField(label, 'b-' + key, b.props[key], selected + '.' + key, kind === 'textarea'));
     if ((key === 'primary' || key === 'secondary') && b.props[key + 'To'] !== undefined) {
-      box.appendChild(select(label + ' goes to', 'b-' + key + 'To', site.PAGES.map(p => [p.id, p.name]), b.props[key + 'To'], v => changeLayout(bs => { bs[selected].props[key + 'To'] = v; })));
+      box.appendChild(select(label + ' goes to', 'b-' + key + 'To', site.PAGES.map(p => [p.id, p.name]), b.props[key + 'To'], v => { changeLayout(bs => { bs[selected].props[key + 'To'] = v; }); renderPanel(); }));
     }
   });
   if (def.items) {
     (b.props.items || []).forEach((it, j) => {
       const group = el('fieldset', { class: 'item' }, [el('legend', { text: 'Item ' + (j + 1) })]);
-      def.items.forEach(([f, label]) => group.appendChild(textField(label, `b-item-${j}-${f}`, it[f], v => setPath(`${selected}.items.${j}.${f}`, v))));
-      group.appendChild(el('button', { type: 'button', class: 'btn small', text: 'Remove item', onclick: () => changeLayout(bs => bs[selected].props.items.splice(j, 1)) }));
+      def.items.forEach(([f, label]) => group.appendChild(liveField(label, `b-item-${j}-${f}`, it[f], `${selected}.items.${j}.${f}`)));
+      group.appendChild(el('button', { type: 'button', class: 'btn small', text: 'Remove item', onclick: () => { changeLayout(bs => bs[selected].props.items.splice(j, 1)); renderPanel(); } }));
       box.appendChild(group);
     });
-    box.appendChild(el('button', { type: 'button', class: 'btn small', text: 'Add item', onclick: () => changeLayout(bs => bs[selected].props.items.push(Object.fromEntries(def.items.map(([f, l]) => [f, l])))) }));
+    box.appendChild(el('button', { type: 'button', class: 'btn small', text: 'Add item', onclick: () => { changeLayout(bs => bs[selected].props.items.push(Object.fromEntries(def.items.map(([f, l]) => [f, l])))); renderPanel(); } }));
   }
   box.appendChild(el('div', { class: 'row' }, [
     el('button', { type: 'button', class: 'btn small', text: 'Move up', disabled: selected === 0, onclick: () => moveBlock(selected, selected - 1) }),
@@ -256,7 +344,7 @@ function renderActions() {
   actions.appendChild(el('button', { type: 'button', class: 'btn', disabled: noProject, text: 'Save page layouts', onclick: savePages }));
   actions.appendChild(el('button', { type: 'button', class: 'btn', disabled: noProject, text: 'Export the 4 pages as HTML', onclick: exportPages }));
   actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Copy build prompt', onclick: copyPrompt }));
-  actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Reset pages to the starter layout', onclick: () => { history.push(JSON.stringify(layouts)); layouts = site.defaultLayouts(); selected = null; persist(); renderPanel(); schedule(); } }));
+  actions.appendChild(el('button', { type: 'button', class: 'btn', text: 'Reset pages to the starter layout', onclick: () => { record(); layouts = site.defaultLayouts(); selected = null; persist(); renderPanel(); schedule(); } }));
   actions.appendChild(el('p', { class: 'status', id: 'status', role: 'status' }));
   return actions;
 }
@@ -299,6 +387,7 @@ function renderToolbar() {
   edit.setAttribute('aria-pressed', String(ui.edit));
   edit.textContent = ui.edit ? 'Done editing' : 'Edit page';
   $('undo').disabled = !history.length;
+  $('redo').disabled = !future.length;
   $('show-gate').checked = ui.showGate;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === ui.view)));
   $('view-studio').hidden = ui.view !== 'studio';
@@ -325,13 +414,37 @@ function schedule(withMotion) {
   requestAnimationFrame(() => { queued = false; renderPreview(); renderComponents(); renderToolbar(); });
 }
 
+// A still render loads in the hidden frame and swaps in once it is ready, so edits never flash.
+// While one is loading, newer changes wait and the latest one renders next.
+let loading = false;
+let again = false;
 function renderPreview() {
   if (ui.view !== 'studio') return;
+  if (loading) { again = true; return; }
   // Motion plays when the page or the motion dial changes, or on Replay; other edits keep the page still.
   const still = !replay;
   replay = false;
-  $('preview').srcdoc = site.sampleSite(eng, current(), ui.page, { layouts, showGate: ui.showGate, edit: ui.edit, selected, scroll: still ? scrollY : 0, still });
+  const front = $('preview');
+  const html = site.sampleSite(eng, current(), ui.page, { layouts, showGate: ui.showGate, edit: ui.edit, selected, scroll: still ? scrollY : 0, still });
   fit();
+  if (!still) { front.srcdoc = html; return; }
+  const back = $('frame-wrap').querySelector('iframe.back');
+  loading = true;
+  back.onload = () => {
+    back.onload = null;
+    [['id', 'preview'], ['title', front.title]].forEach(([k, v]) => { back.setAttribute(k, v); });
+    back.removeAttribute('aria-hidden');
+    back.removeAttribute('tabindex');
+    back.classList.remove('back');
+    front.removeAttribute('id');
+    front.title = '';
+    front.setAttribute('aria-hidden', 'true');
+    front.setAttribute('tabindex', '-1');
+    front.classList.add('back');
+    loading = false;
+    if (again) { again = false; renderPreview(); }
+  };
+  back.srcdoc = html;
 }
 
 let lastLibrary = '';
@@ -369,7 +482,10 @@ function refresh() {
       schedule();
     }
     $('project-label').textContent = server.project ? 'Project: ' + server.project : 'No project folder (Save is off)';
-    if (changed) { renderPanel(); renderComponents(true); }
+    if (changed) {
+      if ($('controls').contains(document.activeElement)) panelStale = true; else renderPanel();
+      renderComponents(true);
+    }
   }).catch(() => { $('project-label').textContent = 'Dashboard server not reachable'; });
 }
 
@@ -377,7 +493,17 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 $('show-gate').addEventListener('change', e => { ui.showGate = e.target.checked; persist(); schedule(); });
 $('edit-toggle').addEventListener('click', () => { ui.edit = !ui.edit; if (ui.edit) ui.panel = 'blocks'; else selected = null; persist(); renderPanel(); schedule(); });
 $('undo').addEventListener('click', undo);
-document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+$('redo').addEventListener('click', redo);
+// A library update that arrived while a control was in use is shown once you leave the panel.
+$('controls').addEventListener('focusout', () => window.setTimeout(() => {
+  if (panelStale && !$('controls').contains(document.activeElement)) { panelStale = false; renderPanel(); }
+}, 0));
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (!(e.metaKey || e.ctrlKey) || (k !== 'z' && k !== 'y') || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  e.preventDefault();
+  if (e.shiftKey || k === 'y') redo(); else undo();
+});
 window.addEventListener('message', e => {
   if (e.source !== $('preview').contentWindow) return;
   const d = e.data || {};
