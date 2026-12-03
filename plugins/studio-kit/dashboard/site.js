@@ -4,7 +4,12 @@
 // HTML out) so the browser and the tests share them.
 const { FONTS } = require('./engine/data');
 const studio = require('./engine/studio');
-const { DRAFT_PREVIEWS } = require('./draft-previews');
+const { DRAFT_PREVIEWS, themeStyles } = require('./draft-previews');
+const { componentBlocks, COMPONENT_BLOCK_CSS, COMPONENT_BLOCK_SCRIPT } = require('./component-blocks');
+const { draftBlocks, DRAFT_BLOCK_CSS, DRAFT_BLOCK_SCRIPT } = require('./draft-blocks');
+
+const BLOCK_DRAG_TYPE = 'application/x-studio-block';
+const MAX_BLOCKS = 40;
 
 const PAGES = [
   { id: 'home', name: 'Home' },
@@ -56,12 +61,16 @@ function editable(ctx, path, tag, value, attrs = '') {
 
 function button(ctx, path, label, pageId, primary) {
   const gate = primary ? flag(ctx.g, 'button', 'C5') : '';
-  return `<a class="btn${primary ? ' primary' : ''}" href="${ctx.link(pageId)}" data-page="${esc(pageId)}"${gate}><span${ctx.edit ? ` data-edit="${esc(path)}" contenteditable="plaintext-only"` : ''}>${esc(label)}</span></a>`;
+  const destination = PAGES.some(p => p.id === pageId) ? pageId : 'contact';
+  return `<a class="btn${primary ? ' primary' : ''}" href="${esc(ctx.link(destination))}" data-page="${destination}"${gate}><span${ctx.edit ? ` data-edit="${esc(path)}" contenteditable="plaintext-only"` : ''}>${esc(label)}</span></a>`;
 }
 
 function heading(ctx, i, p, level) {
   return editable(ctx, `${i}.title`, level, p.title);
 }
+
+const COMPONENT_BLOCKS = componentBlocks({ editable, heading, button, esc });
+const DRAFT_BLOCKS = draftBlocks({ editable, heading });
 
 const BLOCKS = {
   hero: {
@@ -73,7 +82,7 @@ const BLOCKS = {
     render(p, i, ctx) {
       const art = p.variant === 'split' ? '<div class="hero-art" role="img" aria-label="Placeholder for a project photo">Project photo</div>' : '';
       const muted = ctx.g.some(c => c.id === 'muted' && c.state !== 'ok') ? ' gate-muted' : '';
-      return `<section class="hero hero-${esc(p.variant)}"><div class="hero-copy">${heading(ctx, i, p, 'h1')}
+      return `<section class="hero hero-${esc(p.variant)}"><div class="hero-copy">${heading(ctx, i, p, ctx.first ? 'h1' : 'h2')}
 ${editable(ctx, `${i}.text`, 'p', p.text, ` class="lead${muted}"`)}
 <div class="ctas">${button(ctx, `${i}.primary`, p.primary, p.primaryTo || 'contact', true)}${p.secondary ? button(ctx, `${i}.secondary`, p.secondary, p.secondaryTo || 'services', false) : ''}</div></div>${art}</section>`;
     },
@@ -172,7 +181,32 @@ ${err ? `<p class="error" id="${id}-err">This email is missing the part after @.
       return `<section class="section"><div class="image-slot slot-${esc(p.variant)}" role="img" aria-label="${esc(p.label)}">${editable(ctx, `${i}.label`, 'span', p.label)}</div></section>`;
     },
   },
+  header: {
+    name: 'Header', component: 'Header', variants: [['standard', 'Brand and navigation']],
+    fields: [['title', 'Site name', 'text']], defaults: { variant: 'standard', title: '' },
+    render(p, i, ctx) { return nav(ctx.page, p.title || ctx.name, ctx.g, ctx.link); },
+  },
+  navigation: {
+    name: 'Navigation', component: 'Navigation', variants: [['standard', 'Page links']],
+    fields: [['label', 'Navigation label', 'text']], defaults: { variant: 'standard', label: 'Page links' },
+    render(p, i, ctx) {
+      return `<nav class="block-nav" aria-label="${esc(p.label)}"><ul>${navLinks(ctx.page, ctx.g, ctx.link)}</ul></nav>`;
+    },
+  },
+  footer: {
+    name: 'Footer', component: 'Footer', variants: [['standard', 'Brand and page links']],
+    fields: [['title', 'Site name', 'text'], ['text', 'Footer text', 'textarea']], defaults: { variant: 'standard', title: '', text: '' },
+    render(p, i, ctx) {
+      return `<footer class="site-footer"><div>${editable(ctx, `${i}.title`, 'strong', p.title || ctx.name)}${editable(ctx, `${i}.text`, 'p', p.text, ' class="muted"')}</div><ul>${navLinks(ctx.page, ctx.g, ctx.link)}</ul></footer>`;
+    },
+  },
+  ...COMPONENT_BLOCKS,
+  ...DRAFT_BLOCKS,
 };
+
+const COMPONENT_TYPES = new Map(Object.entries(BLOCKS)
+  .filter(([, def]) => def.component).map(([type, def]) => [def.component, type]));
+const PAGE_HEADINGS = new Set(['hero', 'text', 'steps', 'table', 'form', 'accordion', 'carousel', 'cookieBanner']);
 
 function block(type, props) {
   return { type, props: Object.assign(clone(BLOCKS[type].defaults), props || {}) };
@@ -193,11 +227,11 @@ function cleanLayouts(input) {
   if (!input || typeof input !== 'object') return out;
   for (const pg of PAGES) {
     if (!Array.isArray(input[pg.id])) continue;
-    out[pg.id] = input[pg.id].filter(b => b && BLOCKS[b.type]).slice(0, 40).map(b => {
+    out[pg.id] = input[pg.id].filter(b => b && typeof b.type === 'string' && Object.hasOwn(BLOCKS, b.type)).slice(0, MAX_BLOCKS).map(b => {
       const base = block(b.type);
       const props = b.props && typeof b.props === 'object' ? b.props : {};
       for (const [k, v] of Object.entries(props)) {
-        if (typeof v === 'string' && k in base.props) base.props[k] = v.slice(0, 600);
+        if (typeof v === 'string' && Object.hasOwn(base.props, k) && typeof base.props[k] === 'string') base.props[k] = v.slice(0, 600);
         if (k === 'items' && Array.isArray(v) && BLOCKS[b.type].items) {
           base.props.items = v.slice(0, 12).map(it => Object.fromEntries(BLOCKS[b.type].items.map(([f]) => [f, String((it && it[f]) || '').slice(0, 300)])));
         }
@@ -211,8 +245,12 @@ function cleanLayouts(input) {
 
 // ---------- chrome ----------
 
+function navLinks(page, g, link) {
+  return PAGES.map(p => `<li><a href="${link(p.id)}" data-page="${p.id}"${p.id === page ? ' aria-current="page"' + flag(g, 'link', 'C5') : ''}>${p.name}</a></li>`).join('');
+}
+
 function nav(page, name, g, link) {
-  const links = PAGES.map(p => `<li><a href="${link(p.id)}" data-page="${p.id}"${p.id === page ? ' aria-current="page"' + flag(g, 'link', 'C5') : ''}>${p.name}</a></li>`).join('');
+  const links = navLinks(page, g, link);
   return `<header class="site-header"><a class="logo" href="${link('home')}" data-page="home">${esc(name)}</a>
 <nav aria-label="Main"><ul class="nav-inline">${links}</ul>
 <details class="nav-mobile"><summary>Menu</summary><ul>${links}</ul></details></nav>
@@ -248,6 +286,7 @@ h1,h2,h3{font-family:var(--p-display);font-weight:var(--p-dw);letter-spacing:var
 h1{font-size:var(--p-h)}h2{font-size:1.5rem}h3{font-size:1.15rem}p{margin:0 0 1em;max-width:62ch}.muted{color:var(--p-muted)}
 a{color:var(--p-accent)}:focus-visible{outline:2px solid var(--p-accent);outline-offset:2px}
 .site-header{display:flex;align-items:center;gap:1.5rem;padding:1rem clamp(1rem,4vw,3rem);border-bottom:var(--p-bw) solid var(--p-border);background:var(--p-surface)}
+.block-nav{margin-block:var(--p-space)}.block-nav ul{flex-wrap:wrap}
 .logo{font-family:var(--p-display);font-weight:var(--p-dw);color:var(--p-text);text-decoration:none;font-size:1.15rem}
 nav{margin-left:auto}nav ul{list-style:none;margin:0;padding:0;display:flex;gap:1.25rem}nav a{color:var(--p-text);text-decoration:none;padding:.5rem 0;display:inline-block}
 nav a[aria-current=page]{color:var(--p-accent);font-weight:600;text-decoration:underline;text-underline-offset:.35em}
@@ -298,7 +337,7 @@ const EDIT_CSS = `.block{position:relative}.editing .block{outline:1px dashed tr
 .editing .block:hover .block-bar,.editing .block.selected .block-bar{display:flex}
 .block-bar button,.block-bar span{min-width:28px;height:28px;padding:0 6px;border:0;border-radius:4px;background:none;color:#fff;font:inherit;cursor:pointer;display:grid;place-items:center}
 .block-bar button:hover{background:#7c3aed}.block-bar .grip{cursor:grab}.block-bar .bname{color:#c4b5fd;cursor:default}
-.drop-line{height:4px;margin:6px 0;border-radius:2px;background:#7c3aed}
+.drop-line{height:0;position:relative;pointer-events:none;z-index:2}.drop-line::before{content:'';position:absolute;inset:-2px 0 auto;height:4px;background:#7c3aed;border-radius:4px}
 .empty-drop{margin:2rem 0;padding:3rem;border:2px dashed #a78bfa;border-radius:12px;text-align:center;color:#7c3aed;font:600 1rem system-ui,sans-serif}`;
 
 const SCRIPT = `(function(){document.documentElement.classList.add('js');
@@ -316,14 +355,17 @@ var orig='',cancel=false;var ed=function(t){return t.hasAttribute&&t.hasAttribut
 document.addEventListener('focusin',function(e){if(ed(e.target))orig=e.target.textContent;});
 document.addEventListener('focusout',function(e){var t=e.target;if(!ed(t))return;var v=tidy(t.textContent);if(cancel||!v){cancel=false;t.textContent=orig;return;}if(t.textContent!==v)t.textContent=v;if(v!==tidy(orig))send({act:'edit',path:t.getAttribute('data-edit'),value:v});});
 document.addEventListener('keydown',function(e){if(!ed(e.target))return;if(e.key==='Escape'){e.preventDefault();cancel=true;e.target.blur();}else if(e.key==='Enter'&&e.target.tagName!=='P'){e.preventDefault();e.target.blur();}});
-var line=document.createElement('div');line.className='drop-line';var target=null;
-function spot(e){var b=e.target.closest('.block');var main=document.querySelector('main');if(!b){var bs=main.querySelectorAll('.block');if(!bs.length)return{index:0,before:null};var last=bs[bs.length-1];return{index:bs.length,before:null,after:last};}
-var r=b.getBoundingClientRect();var i=+b.getAttribute('data-block');return e.clientY<r.top+r.height/2?{index:i,before:b}:{index:i+1,after:b};}
-document.addEventListener('dragstart',function(e){var g=e.target.closest&&e.target.closest('.grip');if(g){e.dataTransfer.setData('text/plain','move:'+g.closest('.block').getAttribute('data-block'));e.dataTransfer.effectAllowed='move';}});
-document.addEventListener('dragover',function(e){e.preventDefault();var s=spot(e);target=s;if(s.before)s.before.parentNode.insertBefore(line,s.before);else if(s.after)s.after.parentNode.insertBefore(line,s.after.nextSibling);else{var m=document.querySelector('main');m.appendChild(line);}});
-document.addEventListener('dragleave',function(e){if(!e.relatedTarget&&line.parentNode)line.parentNode.removeChild(line);});
-document.addEventListener('drop',function(e){e.preventDefault();if(line.parentNode)line.parentNode.removeChild(line);var d=e.dataTransfer.getData('text/plain')||'';var s=target||{index:0};
-if(d.indexOf('new:')===0)send({act:'insert',type:d.slice(4),index:s.index});else if(d.indexOf('move:')===0)send({act:'move',from:+d.slice(5),to:s.index});});
+var dragType='${BLOCK_DRAG_TYPE}';
+var line=document.createElement('div');line.className='drop-line';
+var main=document.querySelector('main');
+function spot(y){return Array.from(main.children).filter(function(b){return b.matches('.block');}).find(function(b){var r=b.getBoundingClientRect();return y<r.top+r.height/2;});}
+function accept(e){return e.dataTransfer&&e.dataTransfer.types.includes(dragType);}
+document.addEventListener('dragstart',function(e){var g=e.target.closest('.grip');if(g){e.dataTransfer.setData(dragType,'move:'+g.closest('.block').getAttribute('data-block'));e.dataTransfer.effectAllowed='move';}});
+document.addEventListener('dragover',function(e){if(!accept(e))return;e.preventDefault();main.insertBefore(line,spot(e.clientY)||null);});
+document.addEventListener('dragleave',function(e){if(!e.relatedTarget)line.remove();});
+document.addEventListener('dragend',function(){line.remove();});
+document.addEventListener('drop',function(e){if(!accept(e))return;e.preventDefault();line.remove();var before=spot(e.clientY);var index=before?Number(before.dataset.block):main.querySelectorAll(':scope > .block').length;var data=e.dataTransfer.getData(dragType);
+if(data.startsWith('new:'))send({act:'insert',type:data.slice(4),index:index});else if(data.startsWith('move:'))send({act:'move',from:Number(data.slice(5)),to:index});});
 })();`;
 
 // ---------- pages ----------
@@ -347,12 +389,15 @@ function sampleSite(eng, S, page, opts = {}) {
   const level = motionLevel(S.dials[1]);
   const h = head(eng, S, `${PAGES.find(x => x.id === p).name} | ${name}`);
   const ctx = { g, name, edit: !!opts.edit, page: p, link };
+  const firstHeading = blocks.findIndex(b => PAGE_HEADINGS.has(b.type));
+  const hasComponent = blocks.some(b => Object.hasOwn(COMPONENT_BLOCKS, b.type));
+  const hasDraft = blocks.some(b => Object.hasOwn(DRAFT_BLOCKS, b.type));
   const body = blocks.map((b, i) => {
+    if (!Object.hasOwn(BLOCKS, b.type)) return '';
     const def = BLOCKS[b.type];
-    if (!def) return '';
-    const inner = def.render(Object.assign(clone(def.defaults), b.props), i, Object.assign({}, ctx, { first: i === 0 }));
+    const inner = def.render(Object.assign(clone(def.defaults), b.props), i, { ...ctx, first: i === firstHeading });
     const bar = opts.edit ? `<div class="block-bar" contenteditable="false"><span class="grip" draggable="true" title="Drag to move" aria-label="Drag to move">⠿</span><span class="bname">${esc(def.name)}</span><button type="button" data-act="up" title="Move up" aria-label="Move up">↑</button><button type="button" data-act="down" title="Move down" aria-label="Move down">↓</button><button type="button" data-act="duplicate" title="Duplicate" aria-label="Duplicate">⧉</button><button type="button" data-act="remove" title="Delete" aria-label="Delete">✕</button></div>` : '';
-    return `<div class="block${opts.selected === i ? ' selected' : ''}" data-block="${i}" style="--i:${i}">${bar}${inner}</div>`;
+    return `<div class="block${opts.selected === i ? ' selected' : ''}" data-block="${i}" data-component="${b.type}" style="--i:${i}">${bar}${inner}</div>`;
   }).join('\n');
   const empty = opts.edit && !blocks.length ? '<div class="empty-drop">Drag a block here from the left</div>' : '';
   // Dashboard only: page links, undo keys, and keeping the scroll position across re-renders.
@@ -362,9 +407,14 @@ document.addEventListener('keydown',function(e){var k=e.key.toLowerCase();if(!(e
 window.addEventListener('scroll',function(){send({act:'scroll',y:window.scrollY});},{passive:true});
 var y=${Number(opts.scroll) || 0};if(y)window.scrollTo(0,y);})();</script>`;
   const classes = [opts.showGate ? 'show-gate' : '', opts.edit ? 'editing' : ''].filter(Boolean).join(' ');
-  return `${h.open}<style>:root{${h.style}}${siteCss(S, level, studio.tokens(eng, S).dark)}${opts.edit ? EDIT_CSS : ''}</style></head>
-<body${classes ? ` class="${classes}"` : ''}${opts.still ? ' data-still' : ''}>${navHtml(p, name, g, link)}<main>${body}${empty}</main>${footer(name, g, link)}
-<script>${SCRIPT}${opts.edit ? EDIT_SCRIPT : ''}</script>${nav}
+  const styles = [siteCss(S, level, h.t.dark), opts.edit && EDIT_CSS, hasComponent && COMPONENT_BLOCK_CSS, hasDraft && DRAFT_BLOCK_CSS];
+  if (blocks.some(b => b.type === 'themeToggle')) styles.push(themeStyles(eng, S));
+  const scripts = [SCRIPT, opts.edit && EDIT_SCRIPT, hasComponent && COMPONENT_BLOCK_SCRIPT, hasDraft && DRAFT_BLOCK_SCRIPT];
+  const header = blocks.some(b => b.type === 'header') ? '' : navHtml(p, name, g, link);
+  const bottom = blocks.some(b => b.type === 'footer') ? '' : footer(name, g, link);
+  return `${h.open}<style>:root{${h.style}}${styles.filter(Boolean).join('')}</style></head>
+<body${classes ? ` class="${classes}"` : ''}${opts.still ? ' data-still' : ''}>${header}<main>${body}${empty}</main>${bottom}
+<script>${scripts.filter(Boolean).join('\n')}</script>${nav}
 </body></html>`;
 }
 
@@ -387,7 +437,7 @@ const SNIPPETS = {
   Navigation: (g, name) => nav('home', name, g, hashLink).replace(/<a class="btn[\s\S]*?<\/a><\/header>/, '</header>'),
   Header: (g, name) => nav('home', name, g, hashLink),
   Footer: (g, name) => footer(name, g, hashLink),
-  Hero: (g, name) => BLOCKS.hero.render(BLOCKS.hero.defaults, 0, { g, name, link: hashLink }),
+  Hero: (g, name) => BLOCKS.hero.render(BLOCKS.hero.defaults, 0, { g, name, link: hashLink, first: true }),
   Modal: () => '<div class="card" role="dialog" aria-labelledby="m-t" style="max-width:24rem"><h3 id="m-t">Send this message?</h3><p class="muted">We reply within two working days.</p><div class="ctas" style="justify-content:flex-start"><button class="btn primary" type="button">Send</button><button class="btn" type="button">Cancel</button></div></div>',
   Table: (g, name) => BLOCKS.table.render(Object.assign({}, BLOCKS.table.defaults, { variant: 'plain' }), 0, { g, name, link: hashLink }).replace(/^[\s\S]*?(<table)/, '$1').replace('</section>', ''),
   Badge: () => '<p><span class="badge">Open</span> <span class="badge quiet">Waitlist</span></p>',
@@ -406,5 +456,5 @@ function componentPreview(eng, S, name, opts = {}) {
 
 module.exports = {
   PAGES, HOUSE_ACCENT, BLOCKS, MOTION_TEXT, sampleSite, exportSite, componentPreview, gateChecks, motionLevel,
-  defaultLayouts, cleanLayouts, block, esc, SNIPPETS, DRAFT_PREVIEWS,
+  defaultLayouts, cleanLayouts, block, esc, SNIPPETS, DRAFT_PREVIEWS, COMPONENT_TYPES, BLOCK_DRAG_TYPE, MAX_BLOCKS,
 };

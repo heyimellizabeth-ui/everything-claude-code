@@ -118,6 +118,69 @@ async function runTests() {
     assert.match(site.componentPreview(jsEngine, BASE, 'constructor'), /No live preview/);
   });
 
+  await test('each library component can be inserted, saved and exported as a page block', () => {
+    const names = [
+      'Accordion', 'Badge', 'Button', 'Card', 'Carousel', 'Cookie banner', 'Footer', 'Form',
+      'Header', 'Hero', 'Input', 'Modal', 'Navigation', 'Table', 'Tabs', 'Theme toggle',
+    ];
+    const types = names.map(name => {
+      const type = site.COMPONENT_TYPES.get(name);
+      assert.ok(type, `${name} is available in Studio`);
+      assert.strictEqual(site.BLOCKS[type].component, name);
+      return type;
+    });
+    const layouts = site.cleanLayouts({ home: types.map(type => site.block(type)) });
+    assert.deepStrictEqual(layouts.home.map(block => block.type), types);
+    const malformed = site.cleanLayouts({ home: [{ type: 'carousel', props: { items: 'invalid' } }] });
+    assert.deepStrictEqual(malformed.home, [site.block('carousel')]);
+    const edit = site.sampleSite(jsEngine, BASE, 'home', { layouts, edit: true });
+    assert.match(edit, /application\/x-studio-block/);
+    const output = site.exportSite(jsEngine, BASE, layouts)['index.html'];
+    for (const [i, type] of types.entries()) {
+      assert.match(output, new RegExp(`data-component="${type}"`), `${names[i]} renders in the exported page`);
+    }
+    assert.strictEqual((output.match(/<header class="site-header"/g) || []).length, 1);
+    assert.strictEqual((output.match(/<footer class="site-footer"/g) || []).length, 1);
+    assert.doesNotMatch(output, /drop-line|contenteditable/);
+    for (const [, script] of output.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+      assert.doesNotThrow(() => new Function(script));
+    }
+  });
+
+  await test('the page editor drops Studio components at the pointer position', () => {
+    const html = site.sampleSite(jsEngine, BASE, 'home', { edit: true, still: true });
+    const [, script] = /<script>([\s\S]*?)<\/script>/.exec(html);
+    const handlers = {};
+    const posts = [];
+    const children = [0, 1, 2].map(index => ({
+      dataset: { block: String(index) },
+      matches: () => true,
+      getBoundingClientRect: () => ({ top: index * 100, height: 100 }),
+    }));
+    const main = { children, querySelectorAll: () => children, insertBefore: () => {} };
+    const document = {
+      documentElement: { classList: { add: () => {} } },
+      body: { hasAttribute: () => true },
+      querySelector: () => main,
+      querySelectorAll: () => [],
+      addEventListener: (name, fn) => { handlers[name] = fn; },
+      createElement: () => ({ remove: () => {} }),
+    };
+    const parent = { postMessage: ({ studio }) => posts.push(studio) };
+    new Function('document', 'window', 'parent', script)(document, {}, parent);
+    const drop = (clientY, type, value) => handlers.drop({
+      clientY, preventDefault() {},
+      dataTransfer: { types: [type], getData: () => value },
+    });
+    drop(0, 'text/plain', 'new:accordion');
+    drop(130, site.BLOCK_DRAG_TYPE, 'new:accordion');
+    drop(320, site.BLOCK_DRAG_TYPE, 'move:0');
+    assert.deepStrictEqual(posts, [
+      { act: 'insert', type: 'accordion', index: 1 },
+      { act: 'move', from: 0, to: 3 },
+    ]);
+  });
+
   await test('motion dial changes the page (M10 levels, reduced motion kept)', () => {
     const at = m => site.sampleSite(jsEngine, Object.assign({}, BASE, { dials: [5, m, 5] }), 'home');
     assert.strictEqual(site.motionLevel(2), 0);
@@ -314,15 +377,21 @@ async function runTests() {
       const h = { 'Content-Type': 'application/json', Origin: `http://${host}` };
       const layouts = site.defaultLayouts();
       layouts.home.reverse();
+      layouts.home.splice(1, 0, site.block('accordion'), site.block('button', { primary: 'Reserve a spot' }));
       const saved = await request(port, 'POST', '/api/pages', JSON.stringify({ layouts }), h);
       assert.strictEqual(saved.status, 200, saved.body);
       const file = JSON.parse(fs.readFileSync(path.join(project, 'design-system', 'pages.json'), 'utf8'));
       assert.strictEqual(file.pages.home[0].type, 'cta');
+      assert.deepStrictEqual(file.pages.home.slice(1, 3).map(block => block.type), ['accordion', 'button']);
+      assert.strictEqual(file.pages.home[2].props.primary, 'Reserve a spot');
       assert.strictEqual(JSON.parse((await request(port, 'GET', '/api/state')).body).pages.home[0].type, 'cta');
       const files = site.exportSite(jsEngine, BASE, layouts);
       const exp = await request(port, 'POST', '/api/export', JSON.stringify({ files }), h);
       assert.strictEqual(exp.status, 200, exp.body);
       assert.ok(fs.existsSync(path.join(project, 'design-system', 'preview', 'contact.html')));
+      const exportedHome = fs.readFileSync(path.join(project, 'design-system', 'preview', 'index.html'), 'utf8');
+      assert.match(exportedHome, /data-studio-accordion/);
+      assert.match(exportedHome, /Reserve a spot/);
       const sneaky = await request(port, 'POST', '/api/export', JSON.stringify({ files: { '../../evil.html': '<!doctype html>' } }), h);
       assert.strictEqual(sneaky.status, 400);
     });

@@ -116,9 +116,16 @@ function themeRule(eng, S, selector, mode) {
   return `:root${selector}{color-scheme:${dark ? 'dark' : 'light'};--p-bg:${pal.bg};--p-surface:${pal.surface};--p-text:${pal.text};--p-muted:${pal.muted};--p-border:${pal.border};--p-accent:${accent};--p-on-accent:${onAccent}}`;
 }
 
+function themeStyles(eng, S) {
+  const system = '[data-theme="system"]';
+  return `${studio.MODES.map(([id]) => themeRule(eng, S, `[data-theme="${id}"]`, id)).join('\n')}
+${themeRule(eng, S, system, 'light')}
+@media (prefers-color-scheme: dark) { ${themeRule(eng, S, system, 'dark')} }
+@media (prefers-contrast: more) { ${themeRule(eng, S, system, 'contrast')} }`;
+}
+
 function themeToggle(eng, S) {
   const options = [['', 'Studio theme'], ['system', 'System'], ...studio.MODES];
-  const system = '[data-theme="system"]';
   return {
     html: `<div class="draft-theme">
   <label for="preview-theme">Theme</label>
@@ -131,10 +138,7 @@ function themeToggle(eng, S) {
 .draft-theme .card { padding: .75rem; }
 .draft-theme .card p { margin-bottom: .5rem; }
 .draft-theme .badge { margin-bottom: 0; }
-${studio.MODES.map(([id]) => themeRule(eng, S, `[data-theme="${id}"]`, id)).join('\n')}
-${themeRule(eng, S, system, 'light')}
-@media (prefers-color-scheme: dark) { ${themeRule(eng, S, system, 'dark')} }
-@media (prefers-contrast: more) { ${themeRule(eng, S, system, 'contrast')} }
+${themeStyles(eng, S)}
 `,
     script: `
 const theme = document.getElementById('preview-theme');
@@ -152,4 +156,4 @@ const DRAFT_PREVIEWS = {
   'Theme toggle': themeToggle,
 };
 
-module.exports = { DRAFT_PREVIEWS };
+module.exports = { DRAFT_PREVIEWS, themeStyles };

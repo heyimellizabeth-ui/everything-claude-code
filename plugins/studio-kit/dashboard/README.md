@@ -17,6 +17,10 @@ Then open `http://127.0.0.1:4477`. In Claude Code, `/studio-dashboard` does this
 | `public/` | The page, its styles and the browser code. `server.js` bundles the browser code with the engine on each request, so there is no build step. |
 
 The Components view re-reads the library every 3 seconds, so an edit in Obsidian shows up on its own.
+In Studio, open **Page blocks** and drag a component onto the page, or select it to append it.
+You can also use **Add to** from the Components view. Use **Save page layouts** to store the
+placements in `design-system/pages.json` and **Export the 4 pages as HTML** to render them into
+`design-system/preview/`. The cookie banner shows example choices for the design preview.
 
 **Themes.** The Theme control offers Light, Dark, Dim and High contrast. Dim and High contrast are
 derived from the preset; the CSS tab writes them as `:root[data-theme="dim"]` (or `"contrast"`) blocks
