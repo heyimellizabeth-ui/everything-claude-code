@@ -448,6 +448,34 @@ function renderPreview() {
 }
 
 let lastLibrary = '';
+async function copySnippet({ code, prefix }, status) {
+  try {
+    await window.navigator.clipboard.writeText(code);
+    status.textContent = `Copied ${prefix}.`;
+  } catch (_err) {
+    status.textContent = 'Clipboard unavailable. Use Download VS Code snippets.';
+  }
+}
+
+function snippetAction(snippet) {
+  const status = el('span', { class: 'hint', role: 'status' });
+  return el('div', { class: 'snippet-action' }, [
+    el('button', { type: 'button', class: 'btn', text: `Copy ${snippet.prefix}`, onclick: () => copySnippet(snippet, status) }),
+    status,
+  ]);
+}
+
+function downloadSnippets() {
+  const snippets = server.library?.vscodeSnippets;
+  if (!snippets || !Object.keys(snippets).length) return;
+  const blob = new window.Blob([JSON.stringify(snippets, null, 2) + '\n'], { type: 'application/json' });
+  const url = window.URL.createObjectURL(blob);
+  const link = el('a', { href: url, download: 'webdev-components.code-snippets' });
+  link.click();
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+  $('snippet-status').textContent = 'Download started for webdev-components.code-snippets.';
+}
+
 function renderComponents(force) {
   if (ui.view !== 'components') return;
   const lib = server.library;
@@ -457,6 +485,7 @@ function renderComponents(force) {
   $('library-hint').textContent = lib
     ? lib.components.length + ' components from ' + server.libraryPath + '. Edit a note in Obsidian and it updates here within a few seconds.'
     : 'No component library connected. Start the dashboard with --library pointing at your vault\'s "Webdev Component Library" folder.';
+  $('library-actions').hidden = !Object.keys(lib?.vscodeSnippets || {}).length;
   $('library-errors').replaceChildren(...(lib ? lib.errors : []).map(e => el('li', { text: e })));
   $('components').replaceChildren(...(lib ? lib.components : []).map(c => el('article', { class: WIDE.includes(c.name) ? 'comp wide' : 'comp' }, [
     el('header', {}, [el('h3', { text: c.name }), el('span', { class: 'tag ' + c.status, text: c.status }), el('span', { class: 'tag', text: c.category })]),
@@ -467,6 +496,7 @@ function renderComponents(force) {
       el('dt', { text: 'Variants' }), el('dd', { text: (c.variants || []).join(', ') }),
       el('dt', { text: 'Rules' }), el('dd', { text: (c.rules || []).join(' ') }),
     ]),
+    (c.snippets || []).length ? el('div', { class: 'component-snippets' }, c.snippets.map(snippetAction)) : null,
     el('a', { href: 'obsidian://open?path=' + encodeURIComponent(c.path), text: 'Open in Obsidian' }),
   ])));
 }
@@ -490,6 +520,7 @@ function refresh() {
 }
 
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { ui.view = b.dataset.view; persist(); schedule(); renderComponents(true); }));
+$('download-snippets').addEventListener('click', downloadSnippets);
 $('show-gate').addEventListener('change', e => { ui.showGate = e.target.checked; persist(); schedule(); });
 $('edit-toggle').addEventListener('click', () => { ui.edit = !ui.edit; if (ui.edit) ui.panel = 'blocks'; else selected = null; persist(); renderPanel(); schedule(); });
 $('undo').addEventListener('click', undo);

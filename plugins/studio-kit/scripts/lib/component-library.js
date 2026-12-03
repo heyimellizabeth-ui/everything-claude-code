@@ -20,6 +20,11 @@ const SOURCES = new Set(['studio-kit', 'radar', 'hermes', 'lizzy']);
 const RULE_ID = /^[DTCLSMIPR][0-9]{1,2}$/;
 const TOKEN = /^--[a-z0-9-]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const SNIPPET_SCOPES = new Map([
+  ['html', 'html'], ['css', 'css'], ['js', 'javascript'], ['javascript', 'javascript'],
+  ['jsx', 'javascriptreact'], ['javascriptreact', 'javascriptreact'], ['ts', 'typescript'],
+  ['typescript', 'typescript'], ['tsx', 'typescriptreact'], ['typescriptreact', 'typescriptreact'],
+]);
 
 function unquote(value) {
   const v = value.trim();
@@ -75,6 +80,37 @@ function checkComponent(fileName, text) {
   return errors;
 }
 
+function readSnippets(body) {
+  const snippets = [];
+  let inSection = false;
+  let fence = null;
+  for (const line of body.split('\n')) {
+    if (/^## Notes\s*$/i.test(line)) break;
+    if (fence) {
+      const closing = /^ {0,3}(`{3,}|~{3,})\s*$/.exec(line)?.[1];
+      if (closing?.[0] === fence.marker[0] && closing.length >= fence.marker.length) {
+        const code = fence.lines.join('\n');
+        if (fence.scope && code.trim()) snippets.push({ prefix: fence.prefix, scope: fence.scope, code });
+        fence = null;
+      } else if (fence.scope) {
+        fence.lines.push(line);
+      }
+      continue;
+    }
+    const opening = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (opening) {
+      const [, marker, info] = opening;
+      const format = /^([a-z]+)\s+([a-z0-9][a-z0-9-]*)$/.exec(info.trim());
+      const scope = inSection && marker[0] === '`' && format ? SNIPPET_SCOPES.get(format[1]) : null;
+      fence = { marker, scope, prefix: format?.[2], lines: [] };
+    } else if (/^#{1,2}\s/.test(line)) {
+      if (inSection) break;
+      inSection = /^## VS Code snippets\s*$/i.test(line);
+    }
+  }
+  return snippets;
+}
+
 function readLibrary(dir) {
   const components = [];
   const errors = [];
@@ -83,10 +119,36 @@ function readLibrary(dir) {
     const text = fs.readFileSync(path.join(dir, file), 'utf8');
     const parsed = parseFrontMatter(text);
     if (!parsed || parsed.data.type !== 'component') continue;
-    errors.push(...checkComponent(file, text));
-    components.push({ file, ...parsed.data });
+    const noteErrors = checkComponent(file, text);
+    errors.push(...noteErrors);
+    const snippets = !noteErrors.length && parsed.data.status === 'approved' ? readSnippets(parsed.body) : [];
+    components.push({ ...parsed.data, file, snippets });
   }
-  return { components, errors };
+
+  const prefixes = new Set();
+  const duplicates = new Set();
+  for (const { snippets } of components) {
+    for (const { prefix } of snippets) {
+      if (prefixes.has(prefix)) duplicates.add(prefix);
+      prefixes.add(prefix);
+    }
+  }
+  for (const prefix of duplicates) errors.push(`Duplicate VS Code snippet prefix: ${prefix}`);
+  const unique = components.map(component => ({
+    ...component, snippets: component.snippets.filter(({ prefix }) => !duplicates.has(prefix)),
+  }));
+  return { components: unique, errors };
 }
 
-module.exports = { parseFrontMatter, checkComponent, readLibrary, REQUIRED, CATEGORIES, STATUSES, SOURCES };
+function buildVSCodeSnippets(components) {
+  return Object.fromEntries(components.flatMap(({ name, snippets }) => snippets.map(({ prefix, scope, code }) => [
+    prefix, {
+      prefix,
+      scope,
+      body: code.split('\n').map(line => line.replace(/[\\$}]/g, '\\$&')),
+      description: `${name} (${prefix}) from Webdev Component Library`,
+    },
+  ])));
+}
+
+module.exports = { parseFrontMatter, checkComponent, readLibrary, buildVSCodeSnippets, REQUIRED, CATEGORIES, STATUSES, SOURCES };
