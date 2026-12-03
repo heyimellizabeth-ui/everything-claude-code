@@ -63,7 +63,7 @@
       "name": "studio-kit",
       "source": "./plugins/studio-kit",
       "description": "Lizzy's web chains, unified design system and RECC reverse-engineering skills, agents and scripts. Works best with ecc installed, since the chains call ECC skills.",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "license": "MIT",
       "category": "workflow"
     }

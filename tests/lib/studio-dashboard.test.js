@@ -97,7 +97,25 @@ async function runTests() {
       const html = site.componentPreview(jsEngine, BASE, n);
       assert.ok(!html.includes('No live preview'), `${n} has a preview`);
     }
-    assert.ok(site.componentPreview(jsEngine, BASE, 'Carousel').includes('No live preview'));
+  });
+
+  await test('draft components render their documented controls and inherit the selected theme', () => {
+    const previews = {
+      Accordion: /<details[^>]*>\s*<summary>/,
+      Carousel: /aria-label="Previous slide"[\s\S]*aria-label="Next slide"/,
+      'Cookie banner': /<button[^>]*>Accept<\/button>[\s\S]*<button[^>]*>Decline<\/button>/,
+      'Theme toggle': /<select id="preview-theme">[\s\S]*<option value="dim">Dim<\/option>/,
+    };
+    for (const [name, markup] of Object.entries(previews)) {
+      const html = site.componentPreview(jsEngine, { ...BASE, mode: 'dim' }, name);
+      assert.match(html, markup, `${name} shows the preview controls`);
+      assert.match(html, /html\{color-scheme:dark\}/, `${name} uses the current theme`);
+      for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+        assert.doesNotThrow(() => new Function(script), `${name} preview script parses`);
+      }
+    }
+    assert.match(site.componentPreview(jsEngine, BASE, 'Unknown component'), /No live preview/);
+    assert.match(site.componentPreview(jsEngine, BASE, 'constructor'), /No live preview/);
   });
 
   await test('motion dial changes the page (M10 levels, reduced motion kept)', () => {

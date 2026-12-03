@@ -499,7 +499,11 @@ function renderComponents(force) {
   $('library-errors').replaceChildren(...(lib ? lib.errors : []).map(e => el('li', { text: e })));
   $('components').replaceChildren(...(lib ? lib.components : []).map(c => el('article', { class: WIDE.includes(c.name) ? 'comp wide' : 'comp' }, [
     el('header', {}, [el('h3', { text: c.name }), el('span', { class: 'tag ' + c.status, text: c.status }), el('span', { class: 'tag', text: c.category })]),
-    el('iframe', { title: c.name + ' preview', srcdoc: site.componentPreview(eng, current(), c.name, { showGate: ui.showGate }) }),
+    el('iframe', {
+      ...(Object.hasOwn(site.DRAFT_PREVIEWS, c.name) ? { class: 'draft-preview', sandbox: 'allow-scripts' } : {}),
+      title: c.name + ' preview',
+      srcdoc: site.componentPreview(eng, current(), c.name, { showGate: ui.showGate }),
+    }),
     el('dl', {}, [
       el('dt', { text: 'Astryx' }), el('dd', { text: (c.astryx || []).join(', ') }),
       el('dt', { text: 'HTML' }), el('dd', { text: c.static || '' }),
