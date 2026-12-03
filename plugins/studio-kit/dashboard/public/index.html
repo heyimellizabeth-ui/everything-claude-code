@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Studio</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Design Studio</h1>
+  <nav class="views" aria-label="Views">
+    <button type="button" data-view="studio" aria-pressed="true">Studio</button>
+    <button type="button" data-view="components" aria-pressed="false">Components</button>
+  </nav>
+  <p class="project" id="project-label"></p>
+</header>
+<div class="layout">
+  <aside class="controls" id="controls" aria-label="Design controls"></aside>
+  <main class="main">
+    <section id="view-studio" class="view">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Page" id="pages"></div>
+        <div class="seg" role="group" aria-label="Screen width" id="widths"></div>
+        <label class="toggle"><input type="checkbox" id="show-gate" checked> Mark problems on the page</label>
+      </div>
+      <div class="stage" id="stage"><div class="frame-wrap" id="frame-wrap"><iframe id="preview" title="Live preview of the sample site"></iframe></div></div>
+    </section>
+    <section id="view-components" class="view" hidden>
+      <p class="hint" id="library-hint"></p>
+      <ul class="problems" id="library-errors"></ul>
+      <div class="grid" id="components"></div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
