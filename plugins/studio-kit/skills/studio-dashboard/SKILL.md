@@ -1,7 +1,7 @@
 ---
 name: studio-dashboard
 description: Start the visual design dashboard in the browser, with the studio controls beside a live multi-page preview, the live review gate and the vault component library.
-argument-hint: "[--project <dir>] [--library <dir>] [--port 4477]"
+argument-hint: "[--project <dir>] [--library <dir>] [--sites <dir>] [--port 4477]"
 origin: ECC
 ---
 
@@ -47,8 +47,11 @@ The ◐ Design Studio pane in the chat stays for quick changes; this dashboard i
    named another one:
 
    ```bash
-   node "$KIT_ROOT/dashboard/server.js" --project "${PROJECT:-$PWD}" ${LIB:+--library "$LIB"} $ARGUMENTS
+   node "$KIT_ROOT/dashboard/server.js" --project "${PROJECT:-$PWD}" ${LIB:+--library} ${LIB:+"$LIB"} $ARGUMENTS
    ```
+
+   Keep `--library` and the path as two separate words: the vault path has spaces, and in zsh a
+   single `${LIB:+--library "$LIB"}` arrives as one argument and the server refuses it.
 
    It prints `Design dashboard: http://127.0.0.1:4477`. It listens on this computer only.
 
@@ -56,6 +59,10 @@ The ◐ Design Studio pane in the chat stays for quick changes; this dashboard i
    the address, then drag the tab beside the Claude Code panel. Any browser works too.
 
 4. When they are done, stop the background server.
+
+The Theme control has Light, Dark, Dim and High contrast, plus **From my sites**: themes read from
+the vault's `Webdev Site Library` notes (written by the `site-library` skill). It finds that folder
+next to the library; pass `--sites <folder>` to use another one.
 
 If no library folder was found, the Components view says so. Set `STUDIO_LIBRARY` to the folder, or
 pass `--library`.

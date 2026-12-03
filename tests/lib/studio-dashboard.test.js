@@ -180,12 +180,48 @@ async function runTests() {
     assert.ok(studio.output(jsEngine, Object.assign({}, S, { tab: 'master' })).includes('# Design System'));
   });
 
+  await test('theme modes: light, dark, dim and high contrast', () => {
+    assert.deepStrictEqual(studio.MODES.map(m => m[0]), ['light', 'dark', 'dim', 'contrast']);
+    for (const preset of Object.keys(require(path.join(DASH, 'engine/data')).PRESETS)) {
+      for (const [mode] of studio.MODES) {
+        const t = studio.tokens(jsEngine, Object.assign({}, BASE, { preset, mode }));
+        for (const k of ['bg', 'surface', 'text', 'muted', 'border']) assert.ok(/^#[0-9a-f]{6}$/i.test(t.pal[k]), `${preset}/${mode} ${k}`);
+        assert.ok(jsEngine.contrast(t.pal.text, t.pal.bg) >= 4.5, `${preset}/${mode} body text contrast`);
+      }
+    }
+    assert.strictEqual(studio.tokens(jsEngine, Object.assign({}, BASE, { mode: 'dim' })).dark, true);
+    const hc = studio.tokens(jsEngine, Object.assign({}, BASE, { mode: 'contrast' }));
+    assert.strictEqual(hc.pal.text, '#000000');
+    assert.strictEqual(hc.pal.bg, '#ffffff');
+    const css = studio.output(jsEngine, Object.assign({}, BASE, { mode: 'dim', tab: 'css' }));
+    assert.ok(css.includes(':root[data-theme="dim"]'), 'dim CSS block');
+    const html = site.sampleSite(jsEngine, Object.assign({}, BASE, { mode: 'dim' }), 'home');
+    assert.ok(html.includes('color-scheme:dark'), 'dim preview is a dark colour scheme');
+  });
+
+  await test('a site theme replaces the palette; a bad one is ignored', () => {
+    const theme = { name: 'Dark site', bg: '#171315', surface: '#221c1e', text: '#f2ebe8', muted: '#b3a7a4', border: '#3a3134' };
+    const S = Object.assign({}, BASE, { mode: 'light', siteTheme: theme, accent: '#e58a74' });
+    const t = studio.tokens(jsEngine, S);
+    assert.strictEqual(t.pal.bg, '#171315');
+    assert.strictEqual(t.dark, true);
+    assert.strictEqual(t.theme, 'Dark site');
+    assert.ok(site.sampleSite(jsEngine, S, 'home').includes('color-scheme:dark'));
+    const css = studio.output(jsEngine, Object.assign({}, S, { tab: 'css' }));
+    assert.ok(css.includes('--color-bg: #171315') && !css.includes('prefers-color-scheme'), 'site theme CSS is one theme');
+    const master = studio.output(jsEngine, Object.assign({}, S, { tab: 'master' }));
+    assert.ok(master.includes('| --color-bg | n/a | #171315 |'), 'site theme fills the dark column only');
+    const bad = studio.tokens(jsEngine, Object.assign({}, BASE, { siteTheme: Object.assign({}, theme, { bg: 'red;}body{' }) }));
+    assert.notStrictEqual(bad.pal.bg, 'red;}body{');
+  });
+
   await test('parseArgs reads flags and rejects unknown ones', () => {
     const o = server.parseArgs(['--port', '5000', '--project', '.']);
     assert.strictEqual(o.port, 5000);
     assert.strictEqual(o.project, path.resolve('.'));
     assert.throws(() => server.parseArgs(['--nope']));
     assert.throws(() => server.parseArgs(['--port', 'abc']));
+    assert.strictEqual(server.parseArgs(['--sites', '.']).sites, path.resolve('.'));
   });
 
   await test('browser bundle is valid JavaScript', () => {
@@ -203,6 +239,19 @@ async function runTests() {
     'source: studio-kit', 'updated: 2026-12-03', '---', '', '# Badge', '',
     '## VS Code snippets', '', '```html studio-badge', '<span>Ready</span>', '```', '', '## Notes', '',
   ].join('\n'));
+  const sitesDir = path.join(tmp, 'Webdev Site Library');
+  fs.mkdirSync(sitesDir);
+  const siteNote = (name, extra) => ['---', 'type: site', `name: "${name}"`, 'kind: own'].concat(extra, ['updated: 2026-12-03', '---', '', `# ${name}`, '', '## Notes', '']).join('\n');
+  const good = ['theme-bg: "#ffffff"', 'theme-surface: "#f6f4f1"', 'theme-text: "#1c1c3f"', 'theme-muted: "#55566e"', 'theme-border: "#e3e1dd"', 'theme-accent: "#ec6605"'];
+  fs.writeFileSync(path.join(sitesDir, 'Lift site.md'), siteNote('Lift site', good));
+  fs.writeFileSync(path.join(sitesDir, 'Broken.md'), siteNote('Broken', good.map(l => l.replace('#ffffff', 'url(x)'))));
+  fs.writeFileSync(path.join(sitesDir, 'No theme.md'), siteNote('No theme', []));
+  fs.writeFileSync(path.join(sitesDir, 'Site library index.md'), '---\ntype: index\n---\n');
+  fs.writeFileSync(path.join(sitesDir, 'List colour.md'), siteNote('List colour', good.map(line => line.replace('"#ffffff"', '["#ffffff"]'))));
+  await test('site theme loader skips list colours and unavailable directories', () => {
+    assert.deepStrictEqual(server.readSiteThemes(sitesDir).map(theme => theme.name), ['Lift site']);
+    assert.deepStrictEqual(server.readSiteThemes(path.join(sitesDir, 'Lift site.md')), []);
+  });
   const srv = server.createServer({ port: 0, project, library });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const port = srv.address().port;
@@ -230,6 +279,9 @@ async function runTests() {
       assert.strictEqual(snippet.prefix, 'studio-badge');
       assert.strictEqual(snippet.scope, 'html');
       assert.deepStrictEqual(snippet.body, ['<span>Ready</span>']);
+      assert.deepStrictEqual(data.siteThemes, [
+        { name: 'Lift site', kind: 'own', bg: '#ffffff', surface: '#f6f4f1', text: '#1c1c3f', muted: '#55566e', border: '#e3e1dd', accent: '#ec6605' },
+      ], 'only valid site notes next to the library become themes');
     });
 
     await test('POST /api/master writes design-system/MASTER.md', async () => {

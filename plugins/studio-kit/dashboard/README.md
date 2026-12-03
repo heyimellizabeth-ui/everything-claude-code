@@ -18,6 +18,15 @@ Then open `http://127.0.0.1:4477`. In Claude Code, `/studio-dashboard` does this
 
 The Components view re-reads the library every 3 seconds, so an edit in Obsidian shows up on its own.
 
+**Themes.** The Theme control offers Light, Dark, Dim and High contrast. Dim and High contrast are
+derived from the preset; the CSS tab writes them as `:root[data-theme="dim"]` (or `"contrast"`) blocks
+for a theme toggle. **From my sites** lists themes taken from the vault's `Webdev Site Library`
+(the `site-library` skill writes `theme-bg`, `theme-surface`, `theme-text`, `theme-muted`,
+`theme-border` and `theme-accent` into each site note). The server looks for that folder next to the
+library, or takes `--sites <folder>` / `STUDIO_SITES`. Only six-digit hex colours are accepted.
+Picking a site theme replaces the palette and sets the accent; MASTER.md then records it as a
+single light or dark theme.
+
 In an approved component note, add a `## VS Code snippets` section before `## Notes`. Start each
 fence with its language and a unique completion prefix, for example `javascript studio-hero-reveal`.
 Supported languages are HTML, CSS, JavaScript, JSX, TypeScript, and TSX. Design Studio can copy each
