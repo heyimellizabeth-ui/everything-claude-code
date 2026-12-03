@@ -364,9 +364,13 @@ function renderBlocksPanel(box) {
   if (entries.length) box.appendChild(el('ul', { class: 'palette' }, entries));
   else box.appendChild(el('p', { class: 'small-hint', text: 'No placeable components in this library.' }));
 
-  const extra = Object.entries(site.BLOCKS).filter(([type, def]) => !def.component || site.COMPONENT_TYPES.get(def.component) !== type);
+  const extra = Object.entries(site.BLOCKS).filter(([type, def]) => !def.astryx && (!def.component || site.COMPONENT_TYPES.get(def.component) !== type));
   box.appendChild(el('h2', { text: 'Layout blocks' }));
   box.appendChild(el('ul', { class: 'palette' }, extra.map(([type, def]) => paletteButton(type, def.name))));
+
+  box.appendChild(el('h2', { text: 'Astryx components' }));
+  box.appendChild(el('p', { class: 'small-hint', text: 'Real Astryx components from its Storybook, coloured by your theme. Select one on the page to pick another story.' }));
+  box.appendChild(el('ul', { class: 'palette' }, Object.entries(site.ASTRYX_BLOCKS).map(([type, def]) => paletteButton(type, def.name, def.variants.length + (def.variants.length === 1 ? ' story' : ' stories')))));
 
   const blocks = pageBlocks();
   box.appendChild(el('h2', { text: 'On this page' }));
@@ -378,8 +382,13 @@ function renderBlocksPanel(box) {
   if (!b) return;
   const def = site.BLOCKS[b.type];
   box.appendChild(el('h2', { text: 'Edit ' + def.name }));
-  if (def.variants.length > 1) box.appendChild(select('Layout', 'b-variant', def.variants, b.props.variant, v => { changeLayout(bs => { bs[selected].props.variant = v; }); renderPanel(); }));
+  if (def.astryx) box.appendChild(el('p', { class: 'small-hint', text: 'Astryx ' + def.astryx + ', in your theme.' }));
+  if (def.variants.length > 1) box.appendChild(select(def.astryx ? 'Storybook story' : 'Layout', 'b-variant', def.variants, b.props.variant, v => { changeLayout(bs => { bs[selected].props.variant = v; }); renderPanel(); }));
   def.fields.forEach(([key, label, kind]) => {
+    if (kind === 'page') {
+      box.appendChild(select(label, 'b-' + key, site.PAGES.map(p => [p.id, p.name]), b.props[key], v => { changeLayout(bs => { bs[selected].props[key] = v; }); renderPanel(); }));
+      return;
+    }
     box.appendChild(liveField(label, 'b-' + key, b.props[key], selected + '.' + key, kind === 'textarea'));
     if ((key === 'primary' || key === 'secondary') && b.props[key + 'To'] !== undefined) {
       box.appendChild(select(label + ' goes to', 'b-' + key + 'To', site.PAGES.map(p => [p.id, p.name]), b.props[key + 'To'], v => { changeLayout(bs => { bs[selected].props[key + 'To'] = v; }); renderPanel(); }));

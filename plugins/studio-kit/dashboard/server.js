@@ -22,7 +22,7 @@ const { readLibrary, buildVSCodeSnippets, parseFrontMatter } = require('../scrip
 const { cleanLayouts } = require('./site');
 
 const HERE = __dirname;
-const MODULES = ['engine/color.js', 'engine/data.js', 'engine/studio.js', 'draft-previews.js', 'component-blocks.js', 'draft-blocks.js', 'site.js', 'public/app.js'];
+const MODULES = ['engine/color.js', 'engine/data.js', 'engine/studio.js', 'draft-previews.js', 'component-blocks.js', 'draft-blocks.js', 'astryx-snapshot.js', 'astryx-blocks.js', 'site.js', 'public/app.js'];
 const MAX_BODY = 2 * 1024 * 1024;
 const EXPORT_FILES = new Set(['index.html', 'about.html', 'services.html', 'contact.html']);
 
