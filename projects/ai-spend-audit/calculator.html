@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>AI savings calculator | Seatcount</title>
+  <meta name="description" content="Estimate yearly savings from idle seats, duplicate assistants, shadow AI and API tuning. No signup; nothing leaves your browser.">
+  <meta property="og:title" content="AI savings calculator | Seatcount">
+  <meta property="og:description" content="Estimate yearly savings from idle seats, duplicate assistants, shadow AI and API tuning. No signup; nothing leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/calc.js" defer></script>
+  <script src="js/calculator.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="wordmark" href="index.html">Seatcount</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="how-it-works.html">How it works</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="calculator.html" aria-current="page">Calculator</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="button button--primary button--compact site-header__cta" href="contact.html">Order a snapshot</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="band band--top" id="calculator" aria-labelledby="calc-title">
+      <div class="container section">
+        <div class="section-head">
+          <h1 id="calc-title">Size it before we talk.</h1>
+          <p>The numbers below describe a made-up 300-person firm. Seat prices are placeholders: replace them with what you pay.</p>
+        </div>
+
+        <form class="calc" id="calc-form" novalidate>
+          <div class="calc__inputs">
+            <fieldset class="calc__group">
+              <legend>Seat products</legend>
+              <table class="seat-table">
+                <thead>
+                  <tr><th scope="col" id="col-product">Product</th><th scope="col" id="col-seats">Seats</th><th scope="col" id="col-price">€ per seat / month</th><th scope="col" id="col-active">Active %</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><input class="input" type="text" name="seat-name-0" id="seat-name-0" value="ChatGPT Business" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-0" value="120" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-0"></td><td><input class="input input--num" type="number" name="seat-price-0" value="25" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-0"></td><td><input class="input input--num" type="number" name="seat-active-0" value="55" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-0"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-1" id="seat-name-1" value="Microsoft 365 Copilot" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-1" value="80" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-1"></td><td><input class="input input--num" type="number" name="seat-price-1" value="28" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-1"></td><td><input class="input input--num" type="number" name="seat-active-1" value="60" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-1"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-2" id="seat-name-2" value="Claude Team" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-2" value="40" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-2"></td><td><input class="input input--num" type="number" name="seat-price-2" value="25" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-2"></td><td><input class="input input--num" type="number" name="seat-active-2" value="65" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-2"></td></tr>
+                  <tr><td><input class="input" type="text" name="seat-name-3" id="seat-name-3" value="Cursor Business" aria-labelledby="col-product" autocomplete="off"></td><td><input class="input input--num" type="number" name="seat-count-3" value="25" min="0" step="1" inputmode="numeric" aria-labelledby="col-seats seat-name-3"></td><td><input class="input input--num" type="number" name="seat-price-3" value="40" min="0" step="0.01" inputmode="decimal" aria-labelledby="col-price seat-name-3"></td><td><input class="input input--num" type="number" name="seat-active-3" value="70" min="0" max="100" step="1" inputmode="numeric" aria-labelledby="col-active seat-name-3"></td></tr>
+                </tbody>
+              </table>
+            </fieldset>
+
+            <fieldset class="calc__group">
+              <legend>Everything else</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="dup-people">People with 2+ assistants</label>
+                  <input class="input input--num" id="dup-people" type="number" name="duplicatePeople" value="30" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="dup-price">€ per month of the seat they would drop</label>
+                  <input class="input input--num" id="dup-price" type="number" name="droppedSeatPrice" value="25" min="0" step="0.01" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="expensed">Expensed AI subscriptions, € per month</label>
+                  <input class="input input--num" id="expensed" type="number" name="expensedMonthly" value="1200" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="api-spend">API spend, € per month</label>
+                  <input class="input input--num" id="api-spend" type="number" name="apiMonthly" value="3000" min="0" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="api-cut">API share you could cut, %</label>
+                  <input class="input input--num" id="api-cut" type="number" name="apiCutPct" value="30" min="0" max="100" step="1" inputmode="numeric">
+                </div>
+                <div class="field">
+                  <label for="fee">Audit fee, €</label>
+                  <input class="input input--num" id="fee" type="number" name="auditFee" value="6500" min="0" step="100" inputmode="numeric">
+                </div>
+              </div>
+            </fieldset>
+            <p class="calc__status" id="calc-status" role="status"></p>
+          </div>
+
+          <aside class="calc__result" aria-labelledby="result-title">
+            <h3 class="label" id="result-title">Estimated yearly savings</h3>
+            <output class="calc__total" name="total" for="calc-form" data-out="total" aria-live="polite">€61,752</output>
+            <dl class="ledger__rows ledger__rows--compact">
+              <div class="ledger__row"><dt>Idle seats</dt><dd data-out="idle">€34,752</dd></div>
+              <div class="ledger__row"><dt>Duplicate assistants</dt><dd data-out="duplicates">€9,000</dd></div>
+              <div class="ledger__row"><dt>Shadow AI moved or cut (50%)</dt><dd data-out="shadow">€7,200</dd></div>
+              <div class="ledger__row"><dt>API tuning</dt><dd data-out="api">€10,800</dd></div>
+            </dl>
+            <dl class="ledger__rows ledger__rows--compact ledger__rows--summary">
+              <div class="ledger__row"><dt>Current AI spend per year</dt><dd data-out="current">€137,280</dd></div>
+              <div class="ledger__row"><dt>Savings as share of spend</dt><dd data-out="share">45%</dd></div>
+              <div class="ledger__row"><dt>Audit pays for itself in</dt><dd data-out="payback">1.3 months</dd></div>
+            </dl>
+            <button class="button button--secondary button--block" type="reset">Reset to example</button>
+          </aside>
+        </form>
+
+        <div class="method">
+          <h3>How this is calculated</h3>
+          <ul>
+            <li><strong>Idle seats:</strong> seats × price × the share not active, per year. We assume idle seats are removed in full.</li>
+            <li><strong>Duplicate assistants:</strong> people with two or more assistants × the price of the seat they would drop. Lower it if those people are already counted as idle.</li>
+            <li><strong>Shadow AI:</strong> half of expensed AI subscriptions, cancelled or moved to company plans.</li>
+            <li><strong>API tuning:</strong> your API spend × the share you think could be cut. Model right-sizing, caching and batching usually drive it.</li>
+          </ul>
+          <p>No signup, and nothing you type leaves your browser. <a href="contact.html">Order a snapshot</a> to replace these estimates with your real numbers.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div>
+        <p class="wordmark">Seatcount</p>
+        <p class="muted">Vendor-neutral AI spend audits for companies with 100 to 1,000 staff.</p>
+        <p class="fineprint">KvK [number], [business address]</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <p class="label">Service</p>
+          <a href="how-it-works.html">How it works</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="calculator.html">Calculator</a>
+          <a href="contact.html">Order a snapshot</a>
+        </div>
+        <div>
+          <p class="label">When to call</p>
+          <a href="renewal.html">Renewal due</a>
+          <a href="ai-bill-spike.html">AI bill spiked</a>
+          <a href="ai-roi.html">AI value question</a>
+        </div>
+        <div>
+          <p class="label">Company</p>
+          <a href="about.html">About</a>
+          <a href="privacy.html">Privacy</a>
+        </div>
+      </nav>
+    </div>
+    <div class="container">
+      <details class="sources">
+        <summary>Sources</summary>
+        <ul>
+          <li><a href="https://www.capgemini.com/insights/research-library/ai-economics/" rel="noopener">Capgemini Research Institute: AI economics, the cost of intelligence (Sep 2026)</a></li>
+          <li><a href="https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/3q-2026-cfo-signals-survey.html" rel="noopener">Deloitte: Q3 2026 CFO Signals Survey</a></li>
+          <li><a href="https://zylo.com/news/2026-saas-management-index" rel="noopener">Zylo: 2026 SaaS Management Index</a></li>
+        </ul>
+        <p class="fineprint">Survey figures as published by each firm. Calculator defaults describe a made-up company and are not market data.</p>
+      </details>
+      <p class="fineprint">© 2026 Seatcount</p>
+    </div>
+  </footer>
+</body>
+</html>
