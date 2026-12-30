@@ -2524,6 +2524,18 @@
       "status": "available"
     },
     {
+      "id": "everything-claude-code:mcp-configs/mcp-servers.json#chrome-devtools",
+      "kind": "mcp",
+      "name": "chrome-devtools",
+      "description": "Chrome DevTools for agents: performance traces (LCP, CLS), console, network and accessibility tree. Used by the design review's vitals check",
+      "invoke": "mcp__chrome-devtools__*",
+      "repo": "everything-claude-code",
+      "path": "mcp-configs/mcp-servers.json",
+      "origin": "upstream",
+      "group": "general",
+      "status": "available"
+    },
+    {
       "id": "everything-claude-code:mcp-configs/mcp-servers.json#clickhouse",
       "kind": "mcp",
       "name": "clickhouse",
@@ -3043,6 +3055,18 @@
       ]
     },
     {
+      "id": "everything-claude-code:plugins/studio-kit/skills/hallmark-render-gate/SKILL.md",
+      "kind": "skill",
+      "name": "hallmark-render-gate",
+      "description": "Call Hallmark as the render gate already used by design-gate. Use it to lint and, when named, to build or redesign a page. Do not copy Hallmark into studio-kit or ECC skills.",
+      "invoke": "/hallmark-render-gate",
+      "repo": "everything-claude-code",
+      "path": "plugins/studio-kit/skills/hallmark-render-gate/SKILL.md",
+      "origin": "upstream",
+      "group": "design",
+      "status": "available"
+    },
+    {
       "id": "everything-claude-code:plugins/studio-kit/skills/re-compare/SKILL.md",
       "kind": "skill",
       "name": "re-compare",
@@ -3200,6 +3224,18 @@
       "chains": [
         "studio-build"
       ]
+    },
+    {
+      "id": "everything-claude-code:plugins/studio-kit/skills/studio-dashboard/SKILL.md",
+      "kind": "skill",
+      "name": "studio-dashboard",
+      "description": "Start the visual design dashboard in the browser, with the studio controls beside a live multi-page preview, the live review gate and the vault component library.",
+      "invoke": "/studio-dashboard",
+      "repo": "everything-claude-code",
+      "path": "plugins/studio-kit/skills/studio-dashboard/SKILL.md",
+      "origin": "lizzy",
+      "group": "general",
+      "status": "available"
     },
     {
       "id": "everything-claude-code:plugins/studio-kit/skills/unified-design-system/SKILL.md",
@@ -4460,6 +4496,18 @@
       "status": "available"
     },
     {
+      "id": "everything-claude-code:skills/graphify-codebase/SKILL.md",
+      "kind": "skill",
+      "name": "graphify-codebase",
+      "description": "Call the separately installed Graphify CLI or skill before large work in an unfamiliar repository. Query the local knowledge graph instead of copying Graphify into ECC.",
+      "invoke": "/graphify-codebase",
+      "repo": "everything-claude-code",
+      "path": "skills/graphify-codebase/SKILL.md",
+      "origin": "upstream",
+      "group": "general",
+      "status": "available"
+    },
+    {
       "id": "everything-claude-code:skills/healthcare-cdss-patterns/SKILL.md",
       "kind": "skill",
       "name": "healthcare-cdss-patterns",
@@ -5185,6 +5233,30 @@
       "status": "available"
     },
     {
+      "id": "everything-claude-code:skills/obsidian-vault/SKILL.md",
+      "kind": "skill",
+      "name": "obsidian-vault",
+      "description": "Call the separately installed Obsidian skills only when a vault path is present. Use them for vault Markdown, Bases, Canvas, and CLI work, and keep ECC knowledge-ops for non-vault memory.",
+      "invoke": "/obsidian-vault",
+      "repo": "everything-claude-code",
+      "path": "skills/obsidian-vault/SKILL.md",
+      "origin": "upstream",
+      "group": "general",
+      "status": "available"
+    },
+    {
+      "id": "everything-claude-code:skills/office-documents/SKILL.md",
+      "kind": "skill",
+      "name": "office-documents",
+      "description": "Call the separately installed document skills only for docx, pdf, pptx, and xlsx files. Leave frontend-design, webapp-testing, and skill-creator to the ECC and studio-kit surfaces that already own those jobs.",
+      "invoke": "/office-documents",
+      "repo": "everything-claude-code",
+      "path": "skills/office-documents/SKILL.md",
+      "origin": "upstream",
+      "group": "general",
+      "status": "available"
+    },
+    {
       "id": "everything-claude-code:skills/openclaw-persona-forge/SKILL.md",
       "kind": "skill",
       "name": "openclaw-persona-forge",
@@ -5470,6 +5542,18 @@
       "path": "skills/ralphinho-rfc-pipeline/SKILL.md",
       "origin": "upstream",
       "group": "general",
+      "status": "available"
+    },
+    {
+      "id": "everything-claude-code:skills/rea-video-breakdown/SKILL.md",
+      "kind": "skill",
+      "name": "rea-video-breakdown",
+      "description": "Call the separately installed rea-video skill before remake or edit work on an existing video. Produce a shot-level VIDEO.md breakdown, then hand off to ECC video skills for the rebuild.",
+      "invoke": "/rea-video-breakdown",
+      "repo": "everything-claude-code",
+      "path": "skills/rea-video-breakdown/SKILL.md",
+      "origin": "upstream",
+      "group": "RECC",
       "status": "available"
     },
     {

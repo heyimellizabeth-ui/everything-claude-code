@@ -159,6 +159,27 @@ function main() {
     failed += 1;
   }
 
+  if (test('wrapper skills are recorded in docs/capabilities.json', () => {
+    const catalog = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, 'docs', 'capabilities.json'), 'utf8')
+    );
+    const recorded = new Set(
+      (catalog.capabilities || [])
+        .filter(entry => entry.kind === 'skill' && entry.repo === 'everything-claude-code')
+        .map(entry => entry.name)
+    );
+    for (const wrapper of WRAPPERS) {
+      assert.ok(
+        recorded.has(wrapper.name),
+        `${wrapper.name} must appear in docs/capabilities.json so capabilities:check and Design Studio can see it`
+      );
+    }
+  })) {
+    passed += 1;
+  } else {
+    failed += 1;
+  }
+
   if (test('ECC wrappers are listed in install-modules.json', () => {
     const modules = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, 'manifests', 'install-modules.json'), 'utf8')
