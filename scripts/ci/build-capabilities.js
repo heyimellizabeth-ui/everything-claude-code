@@ -24,6 +24,10 @@ const ROOT = path.join(__dirname, '..', '..');
 const SELF = 'everything-claude-code';
 const OUTPUT = path.join('docs', 'capabilities.json');
 const DESIGN_FIELDS = ['stage', 'scores', 'designStatus', 'useWhen'];
+// `repo` stays the GitHub repository name used in catalog ids.
+// `github` is the durable owner/name; `originMirror` is the Origin heyimliz/ inbound mirror.
+const GITHUB_OWNER = 'heyimellizabeth-ui';
+const ORIGIN_OWNER = 'heyimliz';
 // Authors whose additions count as Lizzy's own work (her commits and Claude sessions she ran).
 const OWN_AUTHORS = /heyimellizabeth|noreply@anthropic\.com/i;
 const CHAIN_IDS = ['c1', 'c2', 'c3', 'c4', 'c5', 'studio-build'];
@@ -112,12 +116,38 @@ function addedBy(repoRoot) {
   return authors;
 }
 
+/** GitHub or Origin owner/name, or a bare repo name, reduced to the GitHub repo name. */
+function repoName(repo) {
+  const value = String(repo || '');
+  const slash = value.lastIndexOf('/');
+  return slash === -1 ? value : value.slice(slash + 1);
+}
+
+function repoIdentity(repo) {
+  const name = repoName(repo);
+  return {
+    repo: name,
+    github: `${GITHUB_OWNER}/${name}`,
+    originMirror: `${ORIGIN_OWNER}/${name}`,
+  };
+}
+
 function groupFor(repo, name) {
+  const key = repoName(repo);
   if (/^(c[1-5]|chelp.*|design-gate|studio-build|site-template|static-site-release)$/.test(name)) return 'web chains';
-  if (/^(re-|rea-|reverse-engineer)/.test(name) || repo === 'rea') return 'RECC';
-  if (['taste-skill', 'ui-ux-pro-max-skill', 'astryx', 'modern-web-guidance'].includes(repo)) return 'design';
+  // rea-video is shot-level video breakdown, not the REA reverse-engineering lane.
+  if (key === 'rea-video' || name === 'rea-video') return 'media';
+  if (/^(re-|rea-|reverse-engineer)/.test(name) || key === 'rea') return 'RECC';
+  if (['taste-skill', 'ui-ux-pro-max-skill', 'astryx', 'modern-web-guidance', 'hallmark'].includes(key)) return 'design';
   if (/design|astryx|wireframe|hallmark|frontend|ui-|brand/.test(name)) return 'design';
-  if (repo === 'agent-browser') return 'browser';
+  if (key === 'agent-browser' || name === 'webapp-testing') return 'browser';
+  if (key === 'obsidian-skills' || key === 'graphify') return 'memory';
+  if (key === 'ponytail') return 'research';
+  if (key === 'ANT-skills') {
+    if (/^(algorithmic-art|slack-gif-creator)$/.test(name)) return 'media';
+    if (/^(theme-factory|web-artifacts-builder)$/.test(name)) return 'design';
+    return 'research';
+  }
   return 'general';
 }
 
@@ -134,21 +164,24 @@ function chainSteps(repoRoot) {
 }
 
 function scanRepo(repo, repoRoot) {
+  const identity = repoIdentity(repo);
   const authors = addedBy(repoRoot);
   const files = walk(repoRoot, '', []);
   const entries = [];
   const add = (kind, name, description, invoke, relPath, extra = {}) => {
     const author = authors.get(relPath) || '';
     entries.push({
-      id: `${repo}:${relPath}${extra.anchor ? `#${extra.anchor}` : ''}`,
+      id: `${identity.repo}:${relPath}${extra.anchor ? `#${extra.anchor}` : ''}`,
       kind,
       name,
       description: (description || '').trim(),
       invoke,
-      repo,
+      repo: identity.repo,
+      github: identity.github,
+      originMirror: identity.originMirror,
       path: relPath,
       origin: OWN_AUTHORS.test(author) ? 'lizzy' : 'upstream',
-      group: groupFor(repo, name),
+      group: groupFor(identity.repo, name),
       status: extra.status || 'available',
     });
   };
@@ -217,11 +250,37 @@ function scanRepo(repo, repoRoot) {
   return entries;
 }
 
+function stampRepoIdentity(entry) {
+  const identity = repoIdentity(entry.repo);
+  const stamped = {
+    id: entry.id && entry.id.startsWith(`${identity.repo}:`)
+      ? entry.id
+      : `${identity.repo}:${String(entry.id || '').replace(/^[^:]+:/, '')}`,
+    kind: entry.kind,
+    name: entry.name,
+    description: entry.description,
+    invoke: entry.invoke,
+    repo: identity.repo,
+    github: identity.github,
+    originMirror: identity.originMirror,
+    path: entry.path,
+    origin: entry.origin,
+    group: entry.group,
+    status: entry.status,
+  };
+  if (entry.chains) stamped.chains = entry.chains;
+  for (const field of DESIGN_FIELDS) {
+    if (entry[field] !== undefined) stamped[field] = entry[field];
+  }
+  return stamped;
+}
+
 function buildCapabilities({ root = ROOT, repos = {}, previous = null } = {}) {
-  const scanned = { [SELF]: root, ...repos };
+  const scanned = { [SELF]: root };
+  for (const [repo, repoRoot] of Object.entries(repos)) scanned[repoName(repo)] = repoRoot;
   let entries = [];
   for (const [repo, repoRoot] of Object.entries(scanned)) entries = entries.concat(scanRepo(repo, repoRoot));
-  const old = (previous && previous.capabilities) || [];
+  const old = ((previous && previous.capabilities) || []).map(stampRepoIdentity);
   // Keep entries of repositories not scanned this run.
   entries = entries.concat(old.filter(entry => !(entry.repo in scanned)).map(entry => {
     const kept = { ...entry };
@@ -239,6 +298,7 @@ function buildCapabilities({ root = ROOT, repos = {}, previous = null } = {}) {
       if (before && before[field] !== undefined) entry[field] = before[field];
     }
   }
+  entries = entries.map(stampRepoIdentity);
   entries.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   return { version: 1, generatedBy: 'scripts/ci/build-capabilities.js', capabilities: entries };
 }
@@ -248,7 +308,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--repo' && argv[i + 1]) {
       const [name, repoPath] = argv[(i += 1)].split('=');
-      if (name && repoPath) repos[name] = path.resolve(repoPath);
+      if (name && repoPath) repos[repoName(name)] = path.resolve(repoPath);
     }
   }
   return { repos, write: argv.includes('--write'), check: argv.includes('--check') };
@@ -274,4 +334,4 @@ function main() {
 
 if (require.main === module) process.exit(main());
 
-module.exports = { buildCapabilities, parseFrontmatter, parseArgs, groupFor };
+module.exports = { buildCapabilities, parseFrontmatter, parseArgs, groupFor, repoName, repoIdentity };
