@@ -4,6 +4,7 @@
 const mod = require('../../../../plugins/design-studio/hooks/engine.ts');
 
 const CAPS = (typeof window !== 'undefined' && window.__UDS_CAPS__) || { generated: '', items: [] };
+const repoCount = items => new Set(items.map(c => c.repo).filter(Boolean)).size;
 const PREFS_KEY = 'uds-studio-prefs';
 const PILL = { ok: 'Good', warn: 'Check', bad: 'Fix' };
 // The catalog tags each entry with a group, which is more exact than the mod's name match.
@@ -33,7 +34,7 @@ function Capabilities({ S }) {
   const designCount = all.filter(isDesign).length;
   return (
     <section className="panel view" aria-label="Capabilities">
-      <p className="hint top-hint">{all.length} skills, commands, agents and mods across the 7 repos, {designCount} of them design. Design ones are marked ◆. Catalog from docs/capabilities.json{CAPS.generated ? `, built ${CAPS.generated}` : ''}.</p>
+      <p className="hint top-hint">{all.length} skills, commands, agents and mods across the {repoCount(all)} repos, {designCount} of them design. Design ones are marked ◆. Catalog from docs/capabilities.json{CAPS.generated ? `, built ${CAPS.generated}` : ''}.</p>
       <div className="row">
         <input type="text" className="search" aria-label="Search" placeholder="Search names and descriptions" value={q} onChange={e => setQ(e.target.value)} />
         <div className="seg" role="group" aria-label="Filter">
@@ -124,7 +125,7 @@ function Health() {
   const items = mod.health(names, true, mod.parsePreferences(md));
   return (
     <section className="panel view" aria-label="Health">
-      <p className="hint top-hint">Checks the catalog of all 7 repos against what the chains need. In Claude Code, the mod's Health view also checks your session and project's MASTER.md.</p>
+      <p className="hint top-hint">Checks the catalog of all {repoCount(CAPS.items)} repos against what the chains need. In Claude Code, the mod's Health view also checks your session and project's MASTER.md.</p>
       <div className="checks">
         {items.map((i, n) => (
           <div key={n} className="check"><span className="pill" style={{ color: i.level === 'ok' ? 'var(--good)' : i.level === 'warn' ? 'var(--warn)' : 'var(--bad)' }}>{PILL[i.level]}</span><div><span>{i.text}</span></div></div>
