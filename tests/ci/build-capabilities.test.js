@@ -9,7 +9,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { buildCapabilities, parseArgs, parseFrontmatter } = require('../../scripts/ci/build-capabilities');
+const { buildCapabilities, parseArgs, parseFrontmatter, groupFor, repoIdentity } = require('../../scripts/ci/build-capabilities');
 
 function test(name, fn) {
   try {
@@ -105,6 +105,43 @@ function runTests() {
     assert.strictEqual(args.write, true);
     assert.strictEqual(args.repos.rea, path.resolve('/tmp/rea'));
     assert.deepStrictEqual(parseFrontmatter('no frontmatter'), {});
+  })) passed++; else failed++;
+
+  if (test('normalizes GitHub owner/name --repo ids to the repo name', () => {
+    const args = parseArgs(['--repo', 'heyimellizabeth-ui/hallmark=/tmp/hallmark', '--repo', 'heyimliz/ponytail=/tmp/ponytail']);
+    assert.strictEqual(args.repos.hallmark, path.resolve('/tmp/hallmark'));
+    assert.strictEqual(args.repos.ponytail, path.resolve('/tmp/ponytail'));
+    assert.strictEqual(args.repos['heyimellizabeth-ui/hallmark'], undefined);
+  })) passed++; else failed++;
+
+  if (test('groups new sibling repos into design, browser, memory, research, RECC or media', () => {
+    assert.strictEqual(groupFor('hallmark', 'hallmark'), 'design');
+    assert.strictEqual(groupFor('heyimellizabeth-ui/hallmark', 'hallmark'), 'design');
+    assert.strictEqual(groupFor('obsidian-skills', 'obsidian-markdown'), 'memory');
+    assert.strictEqual(groupFor('graphify', 'graphify'), 'memory');
+    assert.strictEqual(groupFor('ponytail', 'ponytail-review'), 'research');
+    assert.strictEqual(groupFor('ANT-skills', 'docx'), 'research');
+    assert.strictEqual(groupFor('ANT-skills', 'webapp-testing'), 'browser');
+    assert.strictEqual(groupFor('ANT-skills', 'frontend-design'), 'design');
+    assert.strictEqual(groupFor('ANT-skills', 'slack-gif-creator'), 'media');
+    assert.strictEqual(groupFor('rea-video', 'rea-video'), 'media');
+    assert.strictEqual(groupFor('rea', 'reverse-engineer-anything'), 'RECC');
+    assert.strictEqual(groupFor('agent-browser', 'core'), 'browser');
+  })) passed++; else failed++;
+
+  if (test('records GitHub owner/name as the durable id and the Origin mirror', () => {
+    withFixture(root => {
+      const result = buildCapabilities({ root });
+      const gate = byName(result, 'skill', 'design-gate');
+      assert.strictEqual(gate.repo, 'everything-claude-code');
+      assert.strictEqual(gate.github, 'heyimellizabeth-ui/everything-claude-code');
+      assert.strictEqual(gate.originMirror, 'heyimliz/everything-claude-code');
+      assert.deepStrictEqual(repoIdentity('heyimliz/graphify'), {
+        repo: 'graphify',
+        github: 'heyimellizabeth-ui/graphify',
+        originMirror: 'heyimliz/graphify',
+      });
+    });
   })) passed++; else failed++;
 
   console.log(`\nResults: Passed: ${passed}, Failed: ${failed}`);
