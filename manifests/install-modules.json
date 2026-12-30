@@ -341,6 +341,7 @@
       "paths": [
         "skills/deep-research",
         "skills/exa-search",
+        "skills/graphify-codebase",
         "skills/research-ops",
         "skills/scientific-db-pubmed-database",
         "skills/scientific-db-uspto-database",
@@ -378,7 +379,8 @@
         "skills/lead-intelligence",
         "skills/product-capability",
         "skills/social-graph-ranker",
-        "skills/market-research"
+        "skills/market-research",
+        "skills/office-documents"
       ],
       "targets": [
         "claude",
@@ -416,6 +418,7 @@
         "skills/jira-integration",
         "skills/knowledge-ops",
         "skills/messages-ops",
+        "skills/obsidian-vault",
         "skills/project-flow-ops",
         "skills/terminal-ops",
         "skills/unified-notifications-ops",
@@ -470,6 +473,7 @@
       "paths": [
         "skills/fal-ai-media",
         "skills/manim-video",
+        "skills/rea-video-breakdown",
         "skills/remotion-video-creation",
         "skills/ui-demo",
         "skills/video-editing",
