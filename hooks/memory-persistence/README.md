@@ -31,6 +31,7 @@ The installed hook graph is still `hooks/hooks.json`. This directory is the stab
 - Bound context loaded at session start with `ECC_SESSION_START_MAX_CHARS`.
 - Allow opt-out with `ECC_SESSION_START_CONTEXT=off`.
 - Keep lifecycle hooks profile-gated through `ECC_HOOK_PROFILE` and `ECC_DISABLED_HOOKS`.
+- Enable at most one automatic memory writer. ECC continuous-learning is the default; claude-mem stays off unless those ECC writer hooks are disabled. See [docs/conflict-license-gates.md](../../docs/conflict-license-gates.md).
 
 ## Related Files
 
@@ -42,3 +43,4 @@ The installed hook graph is still `hooks/hooks.json`. This directory is the stab
 - `scripts/hooks/observe-runner.js`
 - `scripts/hooks/session-activity-tracker.js`
 - `docs/architecture/observability-readiness.md`
+- `docs/conflict-license-gates.md`
