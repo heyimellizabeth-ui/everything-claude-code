@@ -247,3 +247,4 @@ Hook logic is implemented in Node.js scripts for cross-platform behavior on Wind
 - [rules/common/hooks.md](../rules/common/hooks.md) — Hook architecture guidelines
 - [skills/strategic-compact/](../skills/strategic-compact/) — Strategic compaction skill
 - [scripts/hooks/](../scripts/hooks/) — Hook script implementations
+- [docs/conflict-license-gates.md](../docs/conflict-license-gates.md) — One automatic memory writer, sibling hook overlap, and license boundaries

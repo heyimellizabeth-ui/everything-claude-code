@@ -116,6 +116,7 @@ When bringing in ideas from external repos:
 - repackage it as an ECC-native rule, skill, script, or MCP surface
 - rename it if the functionality has been materially expanded or reshaped for ECC
 - avoid shipping instructions that require users to install unrelated third-party packages unless that dependency is intentional, audited, and central to the workflow
+- enable at most one automatic memory writer, and keep sibling license boundaries in [conflict and license gates](conflict-license-gates.md)
 
 ## Examples
 
