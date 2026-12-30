@@ -3,7 +3,7 @@
 Lizzy's own work from this repository, as one plugin:
 
 - **Web chains**: `/c1` to `/c5`, `/chelp`, `/chelp-pipeline`, `/chelp-advisor`, `/design-gate`, `/studio-build`
-- **Design system**: `unified-design-system`, `astryx-components`, `wireframe-solid`, `static-site-release`
+- **Design system**: `unified-design-system`, `astryx-components`, `wireframe-solid`, `static-site-release`, `hallmark-render-gate`
 - **RECC**: `reverse-engineer-anything`, the `re-*` skills and the five `re-*` agents
 - **Scripts**: `scripts/design-gate.js`, `scripts/chelp-pipeline.js`, `scripts/lib/hallmark.js`, `scripts/component-library-check.js` (checks the vault component library notes), `scripts/site-template/`
 - **Templates**: `templates/queer-nightclub`
