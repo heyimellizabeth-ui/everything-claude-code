@@ -62,7 +62,7 @@ terminal elements, so it has no type size, control height or motion to set; it i
 (<https://claude.ai/artifact/Q9eWp3eff8GRgrMHTrRwW7>). It is the Lab's Studio view plus the mod's
 Capabilities, Chains, Preferences and Health views (`react/src/Views.jsx`), whose logic is imported
 from `plugins/design-studio/hooks/engine.ts`. Capabilities is a snapshot of `docs/capabilities.json`
-taken at build time; Preferences is kept in the browser and copied out as PREFERENCES.md.
+taken at build time (13 catalogued repos); Preferences is kept in the browser and copied out as PREFERENCES.md.
 
 ```bash
 node prototypes/design-studio-lab/react/build-studio.js

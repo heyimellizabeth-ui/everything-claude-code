@@ -25,7 +25,7 @@ Six views sit at the top of the pane:
 | View | What it shows |
 |---|---|
 | Studio | Everything above |
-| Capabilities | Every command and skill loaded in this session, design ones first and marked ◆, with a search box and a Design only / Everything switch |
+| Capabilities | Every command and skill loaded in this session, design ones first and marked ◆, with a search box and a Design only / Everything switch. The published Design Studio page reads `docs/capabilities.json` (13 catalogued repos) |
 | Chains | The chelp chains c1 to c5 and studio-build, step by step as they run through the unified design system, each with a **Run** button |
 | Preferences | `design-system/PREFERENCES.md`: what you liked or rejected, with a form to add a rule (always, never, prefer). It says when rules look settled enough to move into MASTER.md |
 | Health | What needs attention: commands the chains call that aren't installed, Hallmark missing (the gate then runs the checklist only), retired skills still installed, no MASTER.md in the project, and preferences ready to become rules |
